@@ -6,7 +6,7 @@
 
 **Data source:** Visual Crossing Timeline Weather API.
 
-**Current status (Milestone 2):** Supabase database created and populated for Marquette and Elk City, Kansas. Five business queries were run and checked. Scheduled syncing is not implemented yet.
+**Current status:** I have weather and astronomy data for Marquette and Elk City stored in Supabase. Forecasts update automatically twice a day through GitHub Actions. I’ve checked the data, tested failed runs, and confirmed that running the same saved data again doesn’t create duplicates. Next, I’m building the website so I can compare hunting conditions in one place.
 
 This repository is one complete AI system, built over eight weeks: a real API, synced on a schedule into a
 PostgreSQL database, shown on a public website, with a chatbot and an agent that answer and act from your
