@@ -56,8 +56,8 @@ claim that 73 full hourly totals are an exact 72-hour measurement.
 ## app/streamlit_app.py — controls and displayed information
 
 The assistant updated this section on November 29 after the visual-layout change.
-The earlier guided review is historical; I have not yet confirmed the revised
-layout. Lines 250–255 add presentation-only styling, and lines 106–117 display
+The earlier guided review is historical. My November 29 follow-up judgments
+are recorded below; they cover the specific claims we checked, not every new line. Lines 250–255 add presentation-only styling, and lines 106–117 display
 weather metrics in pairs. The same summary calculations supply their values. The initial live view
 showed times and arrows but no icons: Streamlit stripped the inline SVG. The
 assistant changed these to embedded SVG images; visual confirmation is pending.
@@ -66,7 +66,8 @@ Wind compass addition: lines 39–87 draw a fading trail of
 consecutive available hourly wind-travel bearings and point downwind at
 the last available hour. Text labels retain the original FROM bearings. Missing hours are not connected. The arc is a visual link between
 hourly directions, not a measurement of continuous wind rotation. Both the comparison compass and hourly tiles use downwind arrows. This
-new claim awaits my review.
+arrow calculation was confirmed in the November 29 follow-up; the other
+trail details have not been separately confirmed by me.
 
 This file displays the two views and calls the data-access module. It does
 not itself read environment secrets, open a database connection, or execute
@@ -86,6 +87,25 @@ SQL; those operations are in `read_model.py` above.
 | Hourly detail includes the hunt and one-hour buffer, then astronomy. | 320–327 | Previously confirmed; revised layout and line references await my follow-up review |
 | Hourly-boundary and missing-data limits are explained on the page. | 328–333 | Previously confirmed; revised layout and line references await my follow-up review |
 | About includes student-project context, refresh/cache limits, Visual Crossing attribution, and the Render wake-up notice. | 337–344 | Previously confirmed; revised layout and line references await my follow-up review |
+
+## November 29 follow-up: my confirmed judgments
+
+I checked these specific claims with guided coaching and marked each correct.
+The assistant recorded my answers; a working page alone did not count as a
+code-review judgment.
+
+| Claim I checked | Code I viewed | My verdict |
+|---|---|---|
+| The comparison arrow adds 180 degrees to the last available FROM bearing, so wind from east points west. | `app/streamlit_app.py` 67–71 | ✔ Correct |
+| The moon image uses the selected hunt date's stored phase. | `app/read_model.py` 75–78 and `app/streamlit_app.py` 152 | ✔ Correct |
+| Expandable weather context retains the one-hour buffer, previous 72 hours, and day-after-hunt summaries. | `app/streamlit_app.py` 310–318 | ✔ Correct |
+| All-forecast hours share a Forecast hours label; mixed observations and forecasts retain individual source labels. | `app/streamlit_app.py` 210–215, 229 | ✔ Correct |
+
+On the public site I also confirmed the corrected wind arrow, date-dependent
+Sun/Moon times and phase, all three context summaries, and the left-to-right
+hourly tiles with the weather fields and shared forecast label. These visual
+checks are separate from the four code judgments above. Remaining pending
+claims and the new freshness-gate code still need review.
 
 ## app/test_app.py — offline checks, not production weather
 
@@ -123,3 +143,27 @@ east. I asked for a correction. The assistant rotated the arrow and trail by
 180 degrees so both show where the wind blows, while FROM labels still name
 its origin. The earlier compass had pointed toward the source. I still need to
 confirm the corrected version on the public website.
+
+## Hourly freshness gate: my November 29 judgments
+
+| Claim I checked | Lines in `scripts/check_sync_due.py` | My verdict |
+|---|---|---|
+| Valid, complete refresh information less than 10 hours old skips the weather request; at least 10 hours old makes it due. | 8, 12–18 | ✔ Correct |
+| Missing live history or either required town timestamp makes a refresh due. | 16–17 | ✔ Correct |
+| A future timestamp or one without a time zone raises an error instead of authorizing weather retrieval. | 14–15 | ✔ Correct |
+
+I viewed these lines with coaching and explicitly marked each claim correct.
+I also checked `.github/workflows/sync.yml` line 36 and marked it ✔ Correct:
+the weather-fetching step runs only when the freshness output is `true`.
+I also viewed and marked these claims ✔ Correct:
+
+- `scripts/check_sync_due.py` 22–23 opens the freshness-check connection with
+  `default_transaction_read_only=on`.
+- Lines 33–36 write only the refresh decision to GitHub's output file, not the
+  connection string.
+- Lines 43–47 stop failures with a fixed message instead of printing the
+  underlying connection error.
+
+These judgments complete my guided review of the freshness-check script and
+its workflow condition. They do not prove that GitHub has executed the new
+automatic schedule. The earlier pending layout claims retain their own status.
