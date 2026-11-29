@@ -9,6 +9,8 @@ queries you ran in the "What I used" column. Time yourself so you can compare wi
 | 2026-11-23 | Whether to hunt Marquette or Elk City on Thursday morning, November 26 | Ran forecast-freshness checks from db/sync_status.sql and assisted SQL queries in Supabase comparing morning weather and astronomy, the preceding 72-hour precipitation forecast, and weather through Thursday night | 8 min, 41 sec total, with AI assistance (8:16 initial comparison + 0:25 wider forecast check) | Yes; considerably easier. I favored Marquette because lighter wind and slightly colder temperatures suit my hunting style at this point in the season. Compared with my single 14:07 baseline, this trial saved 5:26 (about 38%). | I want a fast, simple snapshot of both locations showing wind, temperature, precipitation, moonrise/moonset, recent precipitation, and incoming weather. The follow-up query added the wider precipitation/weather forecast window; actual rainfall was not verified, and forecasts were sufficient for this planning decision. | 5/5 |
 | 2026-11-29 | Which hunt time and location would be better for December 5 | I used kanzahuntweather.me to compare Marquette and Elk City for both morning and afternoon | 1 min, 28 sec | Yes. I compared both locations and hunt times and chose Marquette in the afternoon. | Nothing was confusing, but I would prefer the site to be more visually pleasing. I think that could help me compare the information faster. | 4/5 because forecasts can change and the data was more than 12 hours old |
 
+| 2026-11-29 | For December 6, which place would be better for an all-day hunt? | I compared both towns on kanzahuntweather.me using the updated layout | 1 min, 14 sec | Yes. I chose Elk City. The updated layout made the data much easier to identify. | The data was 13.4 hours old, so I asked why it had not refreshed. | 4/5 based on the age of the data |
+
 **Notes on anything that went wrong, or that I didn't trust:**
 
 - This was one real planning trial with AI assistance locating and explaining queries and interpreting results. It does not establish independent-use savings, sustained adoption, or better hunting outcomes.
@@ -47,3 +49,14 @@ the final direction and a fading trail back to the starting direction. The
 assistant added a FROM compass using consecutive available hourly readings,
 with the last available hour labeled and gaps left unconnected. I still need
 to inspect it and measure whether the revised layout helps me decide faster.
+
+**Second timed website use — November 29:**
+
+My question was, "For Dec 6th, which place would be better for an all-day
+hunt?" I chose Elk City. It took 1 minute and 14 seconds. My confidence was
+4/5 because the data was 13.4 hours old. The updated layout made the data much
+easier to identify.
+
+That was 12:53 faster than my 14:07 baseline, about 91% less time. It was also
+14 seconds faster than my first website use, but I answered a different
+question, so that alone does not prove the layout caused the time savings.

@@ -6,7 +6,7 @@
 
 **Data source:** Visual Crossing Timeline Weather API.
 
-**Current status:** My website is live on my own domain with town comparisons and hourly details for Marquette and Elk City. Forecasts update automatically twice a day through GitHub Actions, and the site warns when the last successful refresh is more than 12 hours old. I checked three displayed numbers against Supabase and tested that the reader credentials used by the deployed app allow reads but deny the tested writes. I posted my review of Kara’s project; her feedback on mine, two timed website uses, a resulting improvement, and the screencast are still pending.
+**Current status:** My website is live on my own domain with town comparisons and hourly details for Marquette and Elk City. GitHub Actions checks freshness hourly and requests forecasts when the last successful live refresh is at least 10 hours old, and the site warns when the last successful refresh is more than 12 hours old. I checked three displayed numbers against Supabase and tested that the reader credentials used by the deployed app allow reads but deny the tested writes. I posted my review of Kara’s project; I completed two timed website uses and improved the layout based on them. Her feedback on mine and the screencast are still pending.
 
 This repository is one complete AI system, built over eight weeks: a real API, synced on a schedule into a
 PostgreSQL database, shown on a public website, with a chatbot and an agent that answer and act from your
@@ -99,12 +99,12 @@ your computer to stay on.
 The banner reads the latest successful completed **live** run from `sync_runs`,
 excluding replays, and warns after **12 hours** or when freshness is unknown.
 Per-town refresh and coverage information can reveal location-specific gaps.
-Twelve hours is the expected sync interval, not a guarantee: failures or delays
+Twelve hours is the freshness warning target, not a guarantee: failures or delays
 can leave older data indefinitely. A recent retrieval does not establish forecast
 accuracy or the provider's issue time.
 
 `st.cache_data` uses a **300-second (five-minute) TTL**, much shorter than the
-12-hour sync interval. It reduces repeated database reads while limiting cached
+10-hour refresh threshold. It reduces repeated database reads while limiting cached
 results on a later interaction to about five minutes. A longer TTL could hide
 new sync results; a very short TTL would create unnecessary database queries.
 This cache never triggers Visual Crossing requests. Expiration causes a fresh
@@ -263,7 +263,7 @@ provider's allowance accounting are different measurements.
 - Read `docs/data_dictionary.md` for field meanings, relationships, null values,
   and the distinction between forecasts and historical observations.
 
-Database loading is implemented below; scheduled syncing is not implemented yet. For a
+Database loading and scheduled forecast syncing are implemented below. For a
 screencast, show whether each response was freshly downloaded or reused; do not
 present cached results as evidence of a new live request. Keep `.env` and your
 API key off-screen.
@@ -439,14 +439,25 @@ silently labeling unknown data.
 ### GitHub Actions schedule and secrets
 
 `.github/workflows/sync.yml` supports a manual **Run workflow** button and a
-schedule at **11:17 and 23:17 UTC**. That is 5:17 a.m./p.m. Central Standard
-Time, or 6:17 a.m./p.m. Central Daylight Time. The twice-daily frequency balances
-fresh forecasts for hunting planning with low usage. Avoiding the top of the
-hour may reduce contention, but GitHub can still delay runs.
+schedule at **17 minutes past every hour (UTC)**. A read-only freshness check
+looks at the latest successful live run and both towns' refresh bookmarks.
+The weather API is called only when a required timestamp is missing or at least
+**10 hours old**. Fresh results skip the weather request. Invalid future or
+naive timestamps and database-check failures stop the workflow without an API
+request; the next scheduled check can try again. Manual runs use the same gate.
+
+This replaces the original twice-daily schedule after I found data over 13 hours
+old on November 29. Recent scheduled workflows started several hours after
+their nominal times; the exact cause of the missing morning trigger was not
+established. Hourly opportunities provide more chances to recover from a late
+or skipped event, but GitHub can still delay or drop them. The website retains
+its **12-hour stale warning**. See [GitHub scheduling limitations](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows). Skipped freshness checks do not record a new
+successful live sync or advance its timestamp.
 
 Standard forecast requests normally cost one allowance unit per location:
-about two per refresh and four daily before retries, against the student's
-verified free-account allowance of 1,000 daily units. The code caps attempts at
+about two per refresh and normally four to six daily before retries, against
+the student's verified free-account allowance of 1,000 daily units. Hourly
+checks themselves use no Visual Crossing allowance. The code caps attempts at
 four per location/eight total and checks reported `queryCost`. This does not
 measure other account activity or guarantee that uncertain timeout attempts
 were uncharged. Inspect the provider account usage before extra live tests.
@@ -475,8 +486,9 @@ use it to verify PR 1 first. Do not count any local or manual run toward the
 scheduled-run requirement.
 
 At least **three successful scheduled runs spanning 48 hours** are required.
-With a 12-hour schedule, adjacent three runs span only 24 hours: normally five
-scheduled successes are needed so the first and fifth span 48 hours. Verify
+The original 12-hour schedule normally needed five successes to span 48 hours.
+With freshness-gated hourly checks, count actual successful live refreshes, not
+skipped workflow checks, and verify the elapsed time directly. Verify
 actual timestamps rather than assuming the cron interval proves the span.
 Then create PR 2, branch `milestone-3`, for Parts E–H. Data-quality measurements,
 fairness check, golden questions, failure tests, and dated documentation remain

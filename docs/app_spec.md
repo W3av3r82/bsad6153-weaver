@@ -22,3 +22,7 @@
 **Connection and safety:** Connect only through `APP_DATABASE_URL` as `app_reader`; use parameterized SELECT queries. Never write to the database, expose credentials or raw error traces, publish private hunting information, or claim legal hunting hours or guaranteed outcomes. Empty results and failures receive plain-language messages.
 
 **Freshness and completion:** At the top, show the last successful live sync and its age from `sync_runs`, excluding replays. Warn when older than 12 hours or unavailable; show per-town coverage limitations. Twelve hours is the expected refresh interval, not a guaranteed maximum. Cache reads with `st.cache_data` for five minutes and explain the tradeoff in the README. Include required Visual Crossing attribution, a student-project About section, and the Render free-tier wake-up notice. Done means both views work, filters change parameterized queries, three displayed numbers are independently verified, reader permissions are tested, and deployment/local-run instructions are documented.
+
+**November 29 schedule update:** After my timed use showed 13.4-hour-old data,
+I approved hourly freshness checks with API refreshes due at 10 hours. The
+12-hour website warning remains. Scheduled timing is still not guaranteed.

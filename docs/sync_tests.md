@@ -281,3 +281,21 @@ and demonstrate an unchanged replay for this saved input. This does not test
 every possible duplicate input or independently verify audit timestamps on
 every weather row. Together with Run 18's bad-credentials test, this supplies
 two distinct deliberate test cases.
+
+## November 29: hourly freshness gate
+
+The original schedule was valid but recent scheduled runs started hours late.
+No newer run than November 28 at 9:46 p.m. CST was visible when checked. This
+does not establish GitHub's internal cause. The workflow now checks at minute
+17 hourly and refreshes only when live history or either town is missing or
+at least 10 hours old. The 12-hour public warning remains.
+
+Five offline gate tests passed: fresh skip, exact 10-hour boundary, one stale
+town despite recent global success, missing history/town, and invalid timestamps.
+All six existing sync tests also passed. A skipped gate does not call the
+weather API or create a successful sync record. Failure stops the workflow;
+manual dispatch uses the gate too. Automatic execution of this revised
+schedule still needs observation; a manual run cannot prove scheduling.
+
+A live read-only gate check using the app_reader credential returned refresh
+due. This check made no API calls and wrote no database records.

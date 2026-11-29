@@ -336,7 +336,7 @@ def main():
 main()
 with st.expander('About this student project', expanded=False):
     st.write('A Newman University BSAD 6153 project using town-level weather and astronomy. '
-             'Forecast refreshes are scheduled approximately every 12 hours; delays and failures can '
+             'Freshness is checked hourly; forecasts are requested after 10 hours. Delays and failures can '
              'leave older data indefinitely. A 12-hour warning is a target, not a freshness guarantee. '
              'Read results are cached for five minutes. Reload the page to recalculate age; an idle page '
              'does not refresh itself. Forecasts do not guarantee safety or hunting success.')
