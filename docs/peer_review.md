@@ -21,7 +21,7 @@ Both PRs were already merged when I reviewed them.
 The AI also noticed that the verification document did not record a deployed
 write-denial result. I asked whether that test was required and whether my own
 document recorded it. Part B requires it, but our own deployment check is also
-pending. We treated this as a remaining verification task before final submission,
+pending at that point. We treated this as a remaining verification task before final submission,
 not an overdue requirement or proof that Kara had never run the test. It was not
 included in my posted review.
 
@@ -59,3 +59,11 @@ I have not confirmed any review from Kara on
 [my PR #9](https://github.com/W3av3r82/bsad6153-weaver/pull/9).
 Once her feedback arrives, I still need to record each substantive comment,
 my response, and any resulting changes here.
+
+## Links shared and review format
+
+On November 29 I confirmed that I sent Kara my review links and live website.
+My posted review is one combined GitHub review containing three accepted AI
+findings, my independently found usability suggestion, and strengths I may use.
+The assignment asks for at least three substantive comments; I should confirm
+that this combined format meets that requirement before final submission.

@@ -34,21 +34,25 @@ I would like a more visually pleasing layout, and I think that could shave off
 more time. I asked for a clearer visual layout after this use. The assistant built matching
 weather cards and expandable context sections. I also asked for Sun and Moon
 pictures, with the Moon showing the hunt-date phase and arrows for rise and set
-with the times underneath. Those panels were added to the layout. I still need
-to inspect the revised website; any time savings from it have not been measured.
+with the times underneath. Those panels were added to the layout. I later checked the updated site and
+recorded a second timed use below.
 
 I also asked for the hourly table to become left-to-right tiles with the weather
 inside each hour, a wind-direction arrow, and less repetition of Forecast. The
 assistant built that follow-up. The arrow shows where the wind blows, while
 FROM labels where it comes from. A shared forecast label is used when every
-hour is a forecast; mixed sources keep their labels. I have not timed this
-layout yet.
+hour is a forecast; mixed sources keep their labels. My second timed use
+below records my experience with the revised layout.
 
 I then asked for a clock-like wind visual in the town comparison: an arrow for
 the final direction and a fading trail back to the starting direction. The
-assistant added a FROM compass using consecutive available hourly readings,
-with the last available hour labeled and gaps left unconnected. I still need
-to inspect it and measure whether the revised layout helps me decide faster.
+assistant added a compass using consecutive available hourly readings,
+with the last available hour labeled and gaps left unconnected. I noticed the
+arrow initially pointed toward the source, which made an east wind look like
+it was blowing east. I asked for a correction and confirmed the corrected
+arrow. Both arrow and trail now show where the wind blows; FROM names its
+origin. My second timed use records the updated layout, without proving that
+the layout alone caused the shorter time.
 
 **Second timed website use — November 29:**
 

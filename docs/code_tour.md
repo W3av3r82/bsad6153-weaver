@@ -60,7 +60,8 @@ The earlier guided review is historical. My November 29 follow-up judgments
 are recorded below; they cover the specific claims we checked, not every new line. Lines 250–255 add presentation-only styling, and lines 106–117 display
 weather metrics in pairs. The same summary calculations supply their values. The initial live view
 showed times and arrows but no icons: Streamlit stripped the inline SVG. The
-assistant changed these to embedded SVG images; visual confirmation is pending.
+assistant changed these to embedded SVG images. I later confirmed that the
+Sun/Moon information follows the selected hunt date; see my follow-up below.
 
 Wind compass addition: lines 39–87 draw a fading trail of
 consecutive available hourly wind-travel bearings and point downwind at
@@ -105,7 +106,8 @@ On the public site I also confirmed the corrected wind arrow, date-dependent
 Sun/Moon times and phase, all three context summaries, and the left-to-right
 hourly tiles with the weather fields and shared forecast label. These visual
 checks are separate from the four code judgments above. Remaining pending
-claims and the new freshness-gate code still need review.
+layout claims retain their status. The freshness-gate judgments are recorded
+in the later section below.
 
 ## app/test_app.py — offline checks, not production weather
 
@@ -123,17 +125,19 @@ connections or weather API calls.
 
 ## My corrections and final check
 
-I confirmed the claims above against the referenced code. No incorrect claim
-was identified in this review, so I have not invented a ✘. I also checked the
+In the original November 28 review, I confirmed the claims then checked. No
+incorrect explanation was identified, so I did not invent a ✘. The November 29
+follow-up records specific new judgments; other layout claims are not marked
+newly reviewed just because the page worked. I also checked the
 meaning of the five-minute cache: it can trigger a new Supabase read on a later
 interaction, not a new Visual Crossing API call or an automatic background
 refresh every five minutes. A 72-hour fractional-boundary window can overlap
 73 whole hourly bins; the page discloses that approximation.
 
 The screencast instruction asks for one actual ✘ and its correction. That item
-is not satisfied by this all-correct review; retain this honest result and
-record any genuine explanation error discovered later, or seek instructor
-guidance. These confirmations do not establish live forecast accuracy or
+still needs a genuine code-explanation correction or instructor guidance.
+The wind-arrow display bug below is a real correction, but is not automatically
+proof that an earlier code-tour explanation was wrong. These confirmations do not establish live forecast accuracy or
 replace deployed credential verification.
 
 ### Wind-arrow correction — November 29
@@ -141,8 +145,8 @@ replace deployed credential verification.
 I noticed that the comparison arrow made an east wind look like it was blowing
 east. I asked for a correction. The assistant rotated the arrow and trail by
 180 degrees so both show where the wind blows, while FROM labels still name
-its origin. The earlier compass had pointed toward the source. I still need to
-confirm the corrected version on the public website.
+its origin. The earlier compass had pointed toward the source. I confirmed
+the corrected arrow on the public website and checked `last+180` in the code.
 
 ## Hourly freshness gate: my November 29 judgments
 
@@ -167,3 +171,10 @@ I also viewed and marked these claims ✔ Correct:
 These judgments complete my guided review of the freshness-check script and
 its workflow condition. They do not prove that GitHub has executed the new
 automatic schedule. The earlier pending layout claims retain their own status.
+
+## New supporting test file
+
+`scripts/test_check_sync_due.py` contains five offline tests for fresh data,
+the 10-hour boundary, stale town state, missing state, and invalid clocks. It
+does not make database connections or weather requests. This description was
+checked by the assistant; I have not yet given a separate verdict on this file.
