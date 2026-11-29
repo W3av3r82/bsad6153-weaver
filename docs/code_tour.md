@@ -1,0 +1,104 @@
+# AI code tour — Milestone 4
+
+AI-drafted November 28, 2026, against the local app files before their first
+Milestone 4 app-code commit. I checked the referenced code with step-by-step
+coaching and confirmed the claims below. The assistant recorded my responses;
+it did not mark these as independently reviewed without my confirmation.
+Line numbers must be rechecked if the code changes.
+
+## app/read_model.py — database access and cached reads
+
+This module loads local settings, opens short-lived read-only connections,
+checks the database role, and retrieves dates, freshness, towns, astronomy,
+and hourly weather. It does not write records.
+
+| Claim to check | Lines | My verdict and correction |
+|---|---|---|
+| Local `.env` settings are loaded without overriding existing environment settings. | 13 | ✔ Confirmed in guided review |
+| The app selects its connection secret from `APP_DATABASE_URL`, with no owner-URL fallback. | 21–24 | ✔ Confirmed in guided review |
+| `psycopg.connect` opens the connection with a 10-second connection timeout, read-only transactions, and a 15-second statement timeout. | 26–27 | ✔ Confirmed in guided review |
+| The role-check query runs here; a role other than `app_reader` is rejected before application-data queries run. | 30–33 | ✔ Confirmed in guided review |
+| The freshness query selects the latest finished successful run whose details mode is `live`, excluding replay runs. | 36–40 | ✔ Confirmed in guided review |
+| Catalog reads are cached for 300 seconds; the connection context and repeatable-read setting are here. | 14, 43–48 | ✔ Confirmed in guided review |
+| The catalog date-range query runs here with town names supplied as parameters. It describes daily-record availability, not proof of complete hourly coverage. | 49–54 | ✔ Confirmed in guided review |
+| Catalog errors become safe public exceptions; original exception text is not forwarded. | 55–58 | ✔ Confirmed in guided review |
+| Board reads are cached for 300 seconds. Towns are checked against the supported list, and the connection is opened here. | 61–69 | ✔ Confirmed in guided review |
+| Town and per-town sync-state query runs here, binding town names. | 70–74 | ✔ Confirmed in guided review |
+| Hunt-date astronomy query runs here, binding town names and the selected date. | 75–78 | ✔ Confirmed in guided review |
+| Hourly query runs here, binding towns and date bounds from four dates before the hunt through the day after it. | 79–86 | ✔ Confirmed in guided review |
+| The board result includes freshness from the same repeatable-read transaction. | 67–87 | ✔ Confirmed in guided review |
+| Board errors are replaced with safe messages rather than raw server errors. | 88–92 | ✔ Confirmed in guided review |
+
+**Secret-loading nuance:** `load_dotenv` loads the local `.env` into the
+process environment. Although only `APP_DATABASE_URL` is selected for app
+connections, this does not mean other local `.env` values are absent from
+the process. Render must receive only the app credentials it needs, never
+the owner `DATABASE_URL`.
+
+## app/weather_model.py — calculations, without database access
+
+This module computes hunt windows, selects overlapping hourly bins, summarizes
+available measurements and missingness, and converts wind degrees to compass
+labels. It reads no secrets and opens no database connections or SQL queries.
+
+| Claim to check | Lines | My verdict and correction |
+|---|---|---|
+| Local calendar boundaries are converted to absolute UTC instants. | 12–13 | ✔ Confirmed in guided review |
+| Morning starts 30 minutes before sunrise and ends at noon; afternoon starts at 1 p.m. and ends 30 minutes after sunset; all day combines those sunrise/sunset boundaries. Missing required astronomy produces no window. | 16–29 | ✔ Confirmed in guided review |
+| Expected bins start at the whole UTC hour containing the start and continue while the bin start is before the end. Whole boundary bins may extend outside the exact interval. | 32–40 | ✔ Confirmed in guided review |
+| Coverage counts absent hours and missing measurements separately. Low/high and rainfall sums use available values; completely absent rainfall is None, not zero. | 43–58 | ✔ Confirmed in guided review |
+| Compass conversion wraps around north; missing direction stays unavailable. | 61–66 | ✔ Confirmed in guided review |
+
+For a fractional-hour start, a 72-hour context can overlap **73 whole bins**.
+The app discloses this approximation; it does not prorate precipitation or
+claim that 73 full hourly totals are an exact 72-hour measurement.
+
+## app/streamlit_app.py — controls and displayed information
+
+This file displays the two views and calls the data-access module. It does
+not itself read environment secrets, open a database connection, or execute
+SQL; those operations are in `read_model.py` above.
+
+| Claim to check | Lines | My verdict and correction |
+|---|---|---|
+| The banner calculates age and warns when the latest successful live refresh is missing, in the future, or older than 12 hours. | 10, 18–29 | ✔ Confirmed in guided review |
+| Summary cards disclose missing hours/measurements, label partial rainfall sums, show source counts, and warn that elapsed forecasts are not observations. | 36–62 | ✔ Confirmed in guided review |
+| Astronomy is displayed as information; unavailable moon events are not filled with midnight. | 65–74 | ✔ Confirmed in guided review |
+| Per-town freshness and missing astronomy have their own warnings. | 77–89 | ✔ Confirmed in guided review |
+| Hourly detail displays source, temperature, wind speed, direction, rainfall, and rain probability from available bins. | 92–112 | ✔ Confirmed in guided review |
+| Catalog failures are displayed as safe messages, and no available dates produces a friendly empty state. | 118–128 | ✔ Confirmed in guided review |
+| Date, period, view, and town controls are here. The selected date and towns are passed to `load_board`; period selects calculations within the fetched date range. | 129–145 | ✔ Confirmed in guided review |
+| Board failures and missing town results have friendly messages. | 146–158 | ✔ Confirmed in guided review |
+| Comparison cards include the hunt, one-hour buffer on both sides, preceding 72 hours, and following local calendar day. Only all-day buffers show all weather summaries; other buffers show rain summaries. | 159–175 | ✔ Confirmed in guided review |
+| Hourly detail includes the hunt and one-hour buffer, then astronomy. | 176–183 | ✔ Confirmed in guided review |
+| Hourly-boundary and missing-data limits are explained on the page. | 184–189 | ✔ Confirmed in guided review |
+| About includes student-project context, refresh/cache limits, Visual Crossing attribution, and the Render wake-up notice. | 193–200 | ✔ Confirmed in guided review |
+
+## app/test_app.py — offline checks, not production weather
+
+This file uses synthetic fixtures and mocked access to test the app. It does
+not independently verify live database numbers. Importing `read_model` also
+loads its local environment settings, but these tests do not make database
+connections or weather API calls.
+
+| Claim to check | Lines | My verdict and correction |
+|---|---|---|
+| Fixtures create synthetic town, astronomy, and hourly records. | 18–33 | ✔ Confirmed in guided review |
+| Window tests exercise all periods, missing astronomy, daylight-saving day lengths, partial rain, mixed sources, and compass wrapping. | 36–80 | ✔ Confirmed in guided review |
+| Access tests simulate failures and non-reader roles, and inspect bound query arguments without a live connection. | 83–111 | ✔ Confirmed in guided review |
+| Streamlit AppTest exercises selectors, empty/error states, and a stale warning with mocked data. | 114–157 | ✔ Confirmed in guided review |
+
+## My corrections and final check
+
+I confirmed the claims above against the referenced code. No incorrect claim
+was identified in this review, so I have not invented a ✘. I also checked the
+meaning of the five-minute cache: it can trigger a new Supabase read on a later
+interaction, not a new Visual Crossing API call or an automatic background
+refresh every five minutes. A 72-hour fractional-boundary window can overlap
+73 whole hourly bins; the page discloses that approximation.
+
+The screencast instruction asks for one actual ✘ and its correction. That item
+is not satisfied by this all-correct review; retain this honest result and
+record any genuine explanation error discovered later, or seek instructor
+guidance. These confirmations do not establish live forecast accuracy or
+replace deployed credential verification.
