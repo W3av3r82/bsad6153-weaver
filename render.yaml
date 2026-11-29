@@ -3,8 +3,9 @@
 # Secrets are never written in this file: "sync: false" makes Render ask for the value.
 services:
   - type: web
-    name: bsad6153-project
+    name: kansas-hunt-weather
     runtime: python
+    branch: main
     plan: free
     buildCommand: pip install -r requirements.txt
     # $PORT is provided by Render; 0.0.0.0 lets Render reach the app.
@@ -12,11 +13,5 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.4"
-      - key: FRESHNESS_HOURS
-        value: "24"
       - key: APP_DATABASE_URL
-        sync: false
-      - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: APP_PASSWORD
         sync: false

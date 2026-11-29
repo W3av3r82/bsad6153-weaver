@@ -6,7 +6,7 @@
 
 **Data source:** Visual Crossing Timeline Weather API.
 
-**Current status:** I have weather and astronomy data for Marquette and Elk City stored in Supabase. Forecasts update automatically twice a day through GitHub Actions. I’ve checked the data, tested failed runs, and confirmed that running the same saved data again doesn’t create duplicates. Next, I’m building the website so I can compare hunting conditions in one place.
+**Current status:** I have weather and astronomy data for Marquette and Elk City stored in Supabase. Forecasts update automatically twice a day through GitHub Actions. I’ve checked the data, tested failed runs, and confirmed that running the same saved data again doesn’t create duplicates. My website now runs locally with town comparisons and hourly details. I checked three displayed numbers against Supabase; deployment and peer review are next.
 
 This repository is one complete AI system, built over eight weeks: a real API, synced on a schedule into a
 PostgreSQL database, shown on a public website, with a chatbot and an agent that answer and act from your
@@ -74,15 +74,70 @@ every command before you approve it, and keep auto-approve off.
 
 ## Deploying on Render (Week 4)
 
+The Milestone 4 app is a read-only Streamlit website. It compares Morning,
+Afternoon, and All day hunt windows, preceding 72-hour context, next-day weather,
+and astronomy for Marquette and Elk City. Hourly detail includes a one-hour
+buffer on both sides. It labels stored observations and forecasts separately;
+elapsed forecasts are not verified observations. Missing coverage is disclosed.
+
+### Run the website locally
+
+From the repository folder, install the pinned dependencies if needed and
+keep the `app_reader` Session pooler connection in your ignored `.env` as
+`APP_DATABASE_URL`. Never paste its value into code or documentation.
+
+```bash
+.venv/bin/python -B -m streamlit run app/streamlit_app.py
+```
+
+The local site is normally at `http://localhost:8501`. Leave Terminal running
+while using it; Ctrl+C stops the local server. Public hosting does not require
+your computer to stay on.
+
+### Freshness and cache choice
+
+The banner reads the latest successful completed **live** run from `sync_runs`,
+excluding replays, and warns after **12 hours** or when freshness is unknown.
+Per-town refresh and coverage information can reveal location-specific gaps.
+Twelve hours is the expected sync interval, not a guarantee: failures or delays
+can leave older data indefinitely. A recent retrieval does not establish forecast
+accuracy or the provider's issue time.
+
+`st.cache_data` uses a **300-second (five-minute) TTL**, much shorter than the
+12-hour sync interval. It reduces repeated database reads while limiting cached
+results on a later interaction to about five minutes. A longer TTL could hide
+new sync results; a very short TTL would create unnecessary database queries.
+This cache never triggers Visual Crossing requests. Expiration causes a fresh
+Supabase read on the next relevant interaction; it is not a five-minute timer.
+Reload/interact to update an idle page. Date and town inputs are SQL parameters.
+
+Summaries use whole hourly bins overlapping the selected interval, with no
+rainfall proration. A fractional-boundary 72-hour window can overlap 73 bins;
+this approximation is explained on screen. Do not add adjacent overlapping
+summary totals together. Wind values are hourly speeds, not gusts.
+
+### Render setup
+
 1. Claim your free domain through the GitHub Student Developer Pack.
 2. In Render, choose **New &gt; Blueprint**, pick this repository, and enter each secret when asked.
-   (`render.yaml` describes the service.) Or create a **Web Service** by hand with:
+   (`render.yaml` describes the free service and explicitly selects `main`.)
+   The app code must be merged to `main` before this deployment can serve it.
+   Or create a **Web Service** by hand from `main` with:
    - Build command: `pip install -r requirements.txt`
    - Start command: `streamlit run app/streamlit_app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true`
-   - Environment variables: `PYTHON_VERSION=3.12.4`, `APP_DATABASE_URL`, and later your LLM key and `APP_PASSWORD`
+   - Environment variables: `PYTHON_VERSION=3.12.4` and `APP_DATABASE_URL`
+   - The only secret needed now is the **app_reader** connection. Never add the
+     owner `DATABASE_URL` or weather API key to Render. No LLM keys or sign-in
+     password are needed for this milestone's public data views.
 3. Under **Settings &gt; Custom Domains**, add your domain, then add the DNS records Render shows you at your
    registrar. Ask your agent to explain each record before you add it. HTTPS turns on automatically.
 4. Free services sleep when idle and take about a minute to wake. Say so on your site.
+
+Render's free tier sleeps after 15 minutes without inbound traffic; waking
+typically takes about a minute. The app's About section explains this behavior.
+See [Render's free-tier documentation](https://render.com/docs/free).
+The website URL and domain renewal price will be added after they are verified;
+neither has been claimed as completed yet.
 
 ---
 
