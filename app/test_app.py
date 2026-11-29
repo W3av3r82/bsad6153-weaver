@@ -131,7 +131,7 @@ class PageTests(unittest.TestCase):
             self.assertEqual(load.call_args.args[0], DAY)
             page.selectbox[1].select('Hourly detail').run()
             self.assertFalse(page.exception)
-            self.assertEqual(len(page.dataframe), 1)
+            self.assertTrue(any('Wind arrows point' in item.value for item in page.caption))
             page.selectbox[2].select(TOWNS[1]).run()
             self.assertEqual(load.call_args.args[1], (TOWNS[1],))
 

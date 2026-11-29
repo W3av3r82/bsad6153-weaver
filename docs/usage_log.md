@@ -34,3 +34,10 @@ weather cards and expandable context sections. I also asked for Sun and Moon
 pictures, with the Moon showing the hunt-date phase and arrows for rise and set
 with the times underneath. Those panels were added to the layout. I still need
 to inspect the revised website; any time savings from it have not been measured.
+
+I also asked for the hourly table to become left-to-right tiles with the weather
+inside each hour, a wind-direction arrow, and less repetition of Forecast. The
+assistant built that follow-up. The arrow shows where the wind blows, while
+FROM labels where it comes from. A shared forecast label is used when every
+hour is a forecast; mixed sources keep their labels. I have not timed this
+layout yet.

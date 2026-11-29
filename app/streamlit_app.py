@@ -153,20 +153,45 @@ def hourly_table(hours, window, zone):
         return
     st.caption(f"Coverage: {summary['available']}/{summary['expected']} hourly bins. "
                'Full bins may extend beyond the exact selected boundaries.')
-    rows = []
+    sources = summary['sources']
+    mixed = bool(sources['obs'] and sources['fcst'])
+    if mixed:
+        st.caption('Mixed observations and forecasts · Each tile identifies its source.')
+    elif sources['fcst']:
+        st.caption('Forecast hours · Predictions, including any elapsed hours; not verified observations.')
+    else:
+        st.caption('Observed hours')
+    st.caption('Wind arrows point where the wind blows. FROM names the direction it comes from. Scroll sideways for more hours.')
+    def number(value, decimals, unit):
+        return f'{float(value):.{decimals}f}{unit}' if value is not None else 'Unavailable'
+    tiles = []
     for row in summary['rows']:
+        local = row['valid_at'].astimezone(ZoneInfo(zone))
         direction = row['wind_direction_deg']
-        rows.append({
-            'Hour starting (local)': stamp(row['valid_at'], zone),
-            'Source': 'Observation' if row['source'] == 'obs' else 'Forecast',
-            'Temperature °F': float(row['temperature_f']) if row['temperature_f'] is not None else None,
-            'Wind mph': float(row['wind_speed_mph']) if row['wind_speed_mph'] is not None else None,
-            'Wind FROM': compass(direction),
-            'Wind FROM degrees': float(direction) if direction is not None else None,
-            'Rain in': float(row['precipitation_in']) if row['precipitation_in'] is not None else None,
-            'Rain chance %': float(row['precipitation_probability_pct']) if row['precipitation_probability_pct'] is not None else None,
-        })
-    st.dataframe(rows, hide_index=True, width='stretch')
+        if direction is None:
+            arrow, origin = '—', 'Unavailable'
+        else:
+            degrees = float(direction) % 360
+            arrow = f'<span style="display:inline-block;transform:rotate({(degrees+180)%360:.1f}deg)">↑</span>'
+            origin = escape(compass(direction))
+        source = ('Observation' if row['source'] == 'obs' else 'Forecast') if mixed else ''
+        tiles.append(
+            '<article style="flex:0 0 178px;border:1px solid #8ca57a55;border-radius:14px;'
+            'padding:16px 12px;text-align:center;background:rgba(109,139,98,.10)">'
+            f'<div style="font-size:12px;opacity:.7">{local:%b %d, %Y}</div>'
+            f'<strong style="font-size:19px">{local:%I:%M %p}</strong>'
+            f'<div style="font-size:11px;opacity:.7">{local:%Z}</div>'
+            f'<div style="font-size:12px">{source}</div>'
+            f'<div style="font-size:26px;font-weight:600;margin:16px 0">{number(row["temperature_f"], 1, "°F")}</div>'
+            f'<div style="font-size:36px;line-height:1.3" aria-label="Wind blows toward the arrow">{arrow}</div>'
+            f'<div>FROM <strong>{origin}</strong></div>'
+            f'<div style="margin-bottom:16px">{number(row["wind_speed_mph"], 1, " mph")}</div>'
+            f'<div style="font-size:12px;opacity:.7">Rain</div><strong>{number(row["precipitation_in"], 3, " in")}</strong>'
+            f'<div style="font-size:12px;opacity:.7;margin-top:10px">Rain chance</div>'
+            f'<strong>{number(row["precipitation_probability_pct"], 0, "%")}</strong></article>')
+    st.html('<div role="region" aria-label="Hourly weather, scroll horizontally" tabindex="0" '
+            'style="display:flex;gap:12px;overflow-x:auto;padding:4px 2px 16px">' + ''.join(tiles) + '</div>')
+
 
 
 def main():
