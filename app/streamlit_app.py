@@ -37,7 +37,7 @@ def range_text(value, unit):
 
 
 def wind_tile(summary, zone):
-    """Compass trail links consecutive hourly FROM bearings, never missing hours."""
+    """Compass arrow and trail show downwind travel; text retains FROM bearings."""
     rows = summary['rows']
     bearings = [(row['valid_at'], float(row['wind_direction_deg']) % 360)
                 for row in rows if row['wind_direction_deg'] is not None]
@@ -54,21 +54,21 @@ def wind_tile(summary, zone):
         parts.append(f'<text x="{x:.2f}" y="{y+4:.2f}" text-anchor="middle" fill="#b7c5ad" font-size="11">{label}</text>')
     for i, (when, degrees) in enumerate(bearings):
         opacity = .18 + .82*(i+1)/len(bearings)
-        x, y = point(degrees, 32)
+        x, y = point(degrees+180, 32)
         parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2" fill="#c7dc9e" opacity="{opacity:.2f}"/>')
         if i and when-bearings[i-1][0] == timedelta(hours=1):
             previous = bearings[i-1][1]
             change = (degrees-previous+180) % 360-180
-            points = [point(previous+change*j/20, 32) for j in range(21)]
+            points = [point(previous+change*j/20+180, 32) for j in range(21)]
             path = ' '.join(f'{x:.2f},{y:.2f}' for x, y in points)
             parts.append(f'<polyline points="{path}" fill="none" stroke="#c7dc9e" stroke-width="6" stroke-linecap="round" opacity="{opacity:.2f}"/>')
     first_time, first = bearings[0]
     last_time, last = bearings[-1]
-    x, y = point(last, 30)
+    x, y = point(last+180, 30)
     parts.append(f'<path d="M60 60 L{x:.2f} {y:.2f}" stroke="#eef4df" stroke-width="3"/>')
-    tip = point(last, 34)
-    left = point(last-12, 23)
-    right = point(last+12, 23)
+    tip = point(last+180, 34)
+    left = point(last+180-12, 23)
+    right = point(last+180+12, 23)
     triangle = ' '.join(f'{x:.2f},{y:.2f}' for x, y in (tip, left, right))
     parts.append(f'<polygon points="{triangle}" fill="#eef4df"/><circle cx="60" cy="60" r="3" fill="#eef4df"/>')
     svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">'+''.join(parts)+'</svg>'
@@ -80,9 +80,9 @@ def wind_tile(summary, zone):
             '<div>Wind speed · low–high</div>'
             f'<strong style="font-size:clamp(1.1rem,1.7vw,1.7rem)">{range_text(summary["wind_speed_mph"], "mph")}</strong>'
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
-            f'<img src="data:image/svg+xml;base64,{encoded}" width="120" height="120" alt="Wind FROM compass, final available direction {compass(last)}">'
-            f'<div style="font-size:12px"><strong>{caption}</strong><br>{timing}<br>Arrow: last available hour<br>Trail: hourly direction changes</div></div></section>')
-    st.caption('Trail connects hourly directions; changes between hours are not measured.')
+            f'<img src="data:image/svg+xml;base64,{encoded}" width="120" height="120" alt="Wind blows toward {compass(last+180)} at the last available hour">'
+            f'<div style="font-size:12px"><strong>{caption}</strong><br>{timing}<br>Arrow: blowing TO {compass(last+180)}<br>Trail: hourly wind travel directions</div></div></section>')
+    st.caption('Arrow and trail point where wind blows; FROM labels its origin. Changes between hours are not measured.')
     if summary['missing_hours'] or len(bearings) < len(rows):
         st.caption('Direction trail is partial; missing hours are not connected.')
 

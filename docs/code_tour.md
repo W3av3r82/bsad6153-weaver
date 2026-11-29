@@ -63,10 +63,9 @@ showed times and arrows but no icons: Streamlit stripped the inline SVG. The
 assistant changed these to embedded SVG images; visual confirmation is pending.
 
 Wind compass addition: lines 39–87 draw a fading trail of
-consecutive available hourly FROM bearings and point to the last available
-bearing. Missing hours are not connected. The arc is a visual link between
-hourly directions, not a measurement of continuous wind rotation. The hourly
-tiles use downwind arrows instead; each view explains its convention. This
+consecutive available hourly wind-travel bearings and point downwind at
+the last available hour. Text labels retain the original FROM bearings. Missing hours are not connected. The arc is a visual link between
+hourly directions, not a measurement of continuous wind rotation. Both the comparison compass and hourly tiles use downwind arrows. This
 new claim awaits my review.
 
 This file displays the two views and calls the data-access module. It does
@@ -116,3 +115,11 @@ is not satisfied by this all-correct review; retain this honest result and
 record any genuine explanation error discovered later, or seek instructor
 guidance. These confirmations do not establish live forecast accuracy or
 replace deployed credential verification.
+
+### Wind-arrow correction — November 29
+
+I noticed that the comparison arrow made an east wind look like it was blowing
+east. I asked for a correction. The assistant rotated the arrow and trail by
+180 degrees so both show where the wind blows, while FROM labels still name
+its origin. The earlier compass had pointed toward the source. I still need to
+confirm the corrected version on the public website.
