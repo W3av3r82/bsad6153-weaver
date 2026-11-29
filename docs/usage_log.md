@@ -7,6 +7,7 @@ queries you ran in the "What I used" column. Time yourself so you can compare wi
 | Date | What I was deciding | What I used (site / script / queries) | Time (min) | Did it help? Why or why not? | What I wished I knew | Confidence (1&ndash;5) |
 |---|---|---|---|---|---|---|
 | 2026-11-23 | Whether to hunt Marquette or Elk City on Thursday morning, November 26 | Ran forecast-freshness checks from db/sync_status.sql and assisted SQL queries in Supabase comparing morning weather and astronomy, the preceding 72-hour precipitation forecast, and weather through Thursday night | 8 min, 41 sec total, with AI assistance (8:16 initial comparison + 0:25 wider forecast check) | Yes; considerably easier. I favored Marquette because lighter wind and slightly colder temperatures suit my hunting style at this point in the season. Compared with my single 14:07 baseline, this trial saved 5:26 (about 38%). | I want a fast, simple snapshot of both locations showing wind, temperature, precipitation, moonrise/moonset, recent precipitation, and incoming weather. The follow-up query added the wider precipitation/weather forecast window; actual rainfall was not verified, and forecasts were sufficient for this planning decision. | 5/5 |
+| 2026-11-29 | Which hunt time and location would be better for December 5 | I used kanzahuntweather.me to compare Marquette and Elk City for both morning and afternoon | 1 min, 28 sec | Yes. I compared both locations and hunt times and chose Marquette in the afternoon. | Nothing was confusing, but I would prefer the site to be more visually pleasing. I think that could help me compare the information faster. | 4/5 because forecasts can change and the data was more than 12 hours old |
 
 **Notes on anything that went wrong, or that I didn't trust:**
 
@@ -17,3 +18,19 @@ queries you ran in the "What I used" column. Time yourself so you can compare wi
 - The original morning comparison did not include the wider precipitation/weather window. My reported additional time for that follow-up was 25 seconds, included in the 8:41 total.
 - The total was above my current five-minute target. More timed real uses are needed; the 14:07 baseline is one observation, not an average.
 - I might stop using the system if it takes longer, is difficult to access, produces confusing results, or requires repeated searches on other websites. My planned response is a public website with a simple two-location snapshot and a chatbot; this trial used Supabase queries, not that website.
+
+**First timed website use — November 29:**
+
+My question was, "Which is a better hunt time and location?" I looked at
+December 5, 2026, compared both towns in the morning and afternoon, and selected
+Marquette in the afternoon. It took 1 minute and 28 seconds. My confidence was
+4/5 because forecasts can change and the data was older than 12 hours.
+
+Compared with my 14:07 baseline, this use was 12:39 faster, about 90% less time.
+That is one comparison, not proof that every decision will be that much faster.
+I would like a more visually pleasing layout, and I think that could shave off
+more time. I asked for a clearer visual layout after this use. The assistant built matching
+weather cards and expandable context sections. I also asked for Sun and Moon
+pictures, with the Moon showing the hunt-date phase and arrows for rise and set
+with the times underneath. Those panels were added to the layout. I still need
+to inspect the revised website; any time savings from it have not been measured.

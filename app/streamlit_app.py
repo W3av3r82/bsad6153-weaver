@@ -1,6 +1,8 @@
 """Kansas hunt weather. Local: streamlit run app/streamlit_app.py"""
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+from html import escape
+import math
 
 import streamlit as st
 from read_model import DataUnavailable, load_board, load_catalog
@@ -49,28 +51,79 @@ def summary_card(label, hours, start, end, zone, rain_only=False):
         st.info('No stored weather is available for this window.')
         return
     if not rain_only:
-        st.write('Temperature low/high: ' + range_text(summary['temperature_f'], '°F'))
-        st.write('Wind speed low/high: ' + range_text(summary['wind_speed_mph'], 'mph'))
+        temperature, wind = st.columns(2)
+        temperature.metric('Temperature · low–high', range_text(summary['temperature_f'], '°F'))
+        wind.metric('Wind speed · low–high', range_text(summary['wind_speed_mph'], 'mph'))
     rain = summary['rain']
     rain_label = 'Rainfall total' if summary['rain_complete'] else 'Rainfall sum — available bins only'
-    st.write(f'{rain_label}: ' + (f'{rain:.3f} in' if rain is not None else 'Unavailable'))
+    rain_column, chance_column = st.columns(2)
+    rain_column.metric(rain_label, f'{rain:.3f} in' if rain is not None else 'Unavailable')
     prob = summary['probability']
     if label != 'Previous 72 hours':
-        st.write('Maximum hourly rain chance (available values): ' +
-                 (f'{prob:.0f}%' if prob is not None else 'Unavailable'))
+        chance_column.metric('Max hourly rain chance', f'{prob:.0f}%' if prob is not None else 'Unavailable',
+                             help='Maximum of the available hourly values, not the chance for the whole window.')
     if summary['sources']['fcst']:
         st.caption('Forecast values are predictions. Saved forecasts for elapsed hours are not verified observations.')
 
 
+def moon_icon(phase):
+    """Draw the stored cycle fraction; unknown phases never look like new moons."""
+    try:
+        value = float(phase)
+    except (TypeError, ValueError):
+        value = float('nan')
+    if not math.isfinite(value) or not 0 <= value <= 1:
+        return '<span style="font-size:48px" aria-label="Moon phase unavailable">?</span>', 'Phase unavailable'
+    value %= 1
+    waxing = value <= .5
+    side = 1 if waxing else -1
+    ys = [-30 + i * .5 for i in range(121)]
+    edge = [(side * math.sqrt(max(0, 900-y*y)), y) for y in ys]
+    terminator = [(side * math.cos(2*math.pi*value) * math.sqrt(max(0, 900-y*y)), y)
+                  for y in reversed(ys)]
+    points = ' '.join(f'{x+34:.2f},{y+34:.2f}' for x, y in edge + terminator)
+    label = ('New moon' if value < .015 or value > .985 else
+             'Full moon' if abs(value-.5) < .015 else
+             'First quarter' if abs(value-.25) < .015 else
+             'Last quarter' if abs(value-.75) < .015 else
+             'Waxing crescent' if value < .25 else 'Waxing gibbous' if value < .5 else
+             'Waning gibbous' if value < .75 else 'Waning crescent')
+    svg = (f'<svg width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="{label}">'
+           '<circle cx="34" cy="34" r="30" fill="#29313c" stroke="#9ca9b9"/>'
+           f'<polygon points="{points}" fill="#f2ecd7"/></svg>')
+    return svg, label
+
+
 def astronomy(day, zone):
     st.markdown('**Sun and Moon · hunt date**')
-    for field, label in (('sunrise_at', 'Sunrise'), ('sunset_at', 'Sunset'),
-                         ('moonrise_at', 'Moonrise'), ('moonset_at', 'Moonset')):
-        st.write(f'{label}: {stamp(day.get(field), zone)}')
-    phase = day.get('moon_phase')
-    st.write('Moon phase (cycle fraction): ' + (f'{float(phase):.2f}' if phase is not None else 'Unavailable'))
-    st.caption('Cycle: 0 new, 0.25 first quarter, 0.5 full, 0.75 last quarter; not illumination. '
-               'An unavailable moon time can mean no event on that local day; it is not midnight. '
+    moon, phase_label = moon_icon(day.get('moon_phase'))
+    sun = ('<svg width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="Sun">'
+           '<circle cx="34" cy="34" r="18" fill="#efbe57"/>' + ''.join(
+               f'<path d="M {34+24*math.cos(a):.1f} {34+24*math.sin(a):.1f} '
+               f'L {34+31*math.cos(a):.1f} {34+31*math.sin(a):.1f}" '
+               'stroke="#efbe57" stroke-width="3" stroke-linecap="round"/>'
+               for a in [i*math.pi/4 for i in range(8)]) + '</svg>')
+    for column, title, icon, subtitle, rise, setting in zip(
+            st.columns(2), ('Sun', 'Moon'), (sun, moon), ('', phase_label),
+            ('sunrise_at', 'moonrise_at'), ('sunset_at', 'moonset_at')):
+        def event(field, arrow, label):
+            value = day.get(field)
+            local = value.astimezone(ZoneInfo(zone)) if value else None
+            time = local.strftime('%I:%M:%S %p %Z') if local else 'Unavailable'
+            date = local.strftime('%b %d, %Y') if local else 'No stored time'
+            return (f'<div style="flex:1;min-width:0"><div style="font-size:26px">{arrow}</div>'
+                    f'<div style="font-size:12px;opacity:.8">{label}</div>'
+                    f'<div style="font-weight:600;font-size:14px">{escape(time)}</div>'
+                    f'<div style="font-size:12px;opacity:.7">{escape(date)}</div></div>')
+        with column:
+            st.html(f'<section style="text-align:center;border:1px solid #7c897755;'
+                    f'border-radius:14px;padding:14px 6px" aria-label="{title} rise and set">'
+                    f'<strong>{title}</strong><div>{icon}</div>'
+                    f'<div style="font-size:12px;min-height:20px">{subtitle}</div>'
+                    '<div style="display:flex;gap:6px">' + event(rise, '↑', 'Rise') +
+                    event(setting, '↓', 'Set') + '</div></section>')
+    st.caption('Moon image shows the stored phase for the selected hunt date, not live sky conditions. '
+               'Unavailable means no stored event time; it is not midnight. '
                'Lunar information does not establish deer movement or success odds.')
 
 
@@ -113,6 +166,12 @@ def hourly_table(hours, window, zone):
 
 
 def main():
+    st.html('''<style>
+        .block-container {max-width: 1500px; padding-top: 2rem;}
+        [data-testid="stMetric"] {background: rgba(109, 139, 98, .12);
+            border: 1px solid rgba(140, 165, 122, .25); border-radius: 12px; padding: 14px;}
+        [data-testid="stMetricValue"] {font-size: clamp(1.1rem, 1.7vw, 1.7rem);}
+        </style>''')
     st.title('Kansas Hunt Weather')
     st.caption('Marquette & Elk City · Compare the conditions. Make your own hunting decision.')
     try:
@@ -157,21 +216,25 @@ def main():
     if missing_towns:
         st.warning('Some selected towns are unavailable: ' + ', '.join(sorted(missing_towns)))
     if view == 'Town comparison':
+        st.subheader(f"{hunt_date:%b %d, %Y} · {period} comparison")
+        st.caption('Compare the hunt-window numbers first. Open weather context below each town for more detail.')
         columns = st.columns(len(board['places']))
         for column, place in zip(columns, board['places']):
-            with column:
+            with column, st.container(border=True):
                 st.subheader(place['name'].split(',')[0])
                 day, hours, zone, window = town_context(place, board, hunt_date, period)
                 if window:
                     start, end = window
                     summary_card('Hunt window', hours, start, end, zone)
-                    summary_card('One-hour buffer on both sides', hours,
-                                 start-timedelta(hours=1), end+timedelta(hours=1), zone,
-                                 rain_only=period != 'All day')
-                    summary_card('Previous 72 hours', hours, start-timedelta(hours=72), start, zone)
-                tomorrow = hunt_date+timedelta(days=1)
-                summary_card('Day after hunt', hours, local_at(tomorrow, 0, zone),
-                             local_at(tomorrow+timedelta(days=1), 0, zone), zone)
+                with st.expander('Weather context · buffer, previous 72 hours & next day'):
+                    if window:
+                        summary_card('One-hour buffer on both sides', hours,
+                                     start-timedelta(hours=1), end+timedelta(hours=1), zone,
+                                     rain_only=period != 'All day')
+                        summary_card('Previous 72 hours', hours, start-timedelta(hours=72), start, zone)
+                    tomorrow = hunt_date+timedelta(days=1)
+                    summary_card('Day after hunt', hours, local_at(tomorrow, 0, zone),
+                                 local_at(tomorrow+timedelta(days=1), 0, zone), zone)
                 astronomy(day, zone)
     else:
         place = board['places'][0]
