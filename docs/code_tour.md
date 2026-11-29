@@ -67,8 +67,8 @@ Wind compass addition: lines 39–87 draw a fading trail of
 consecutive available hourly wind-travel bearings and point downwind at
 the last available hour. Text labels retain the original FROM bearings. Missing hours are not connected. The arc is a visual link between
 hourly directions, not a measurement of continuous wind rotation. Both the comparison compass and hourly tiles use downwind arrows. This
-arrow calculation was confirmed in the November 29 follow-up; the other
-trail details have not been separately confirmed by me.
+arrow calculation, hourly-gap handling, and fading behavior were confirmed
+in my November 29 follow-up judgments below.
 
 This file displays the two views and calls the data-access module. It does
 not itself read environment secrets, open a database connection, or execute
@@ -76,18 +76,18 @@ SQL; those operations are in `read_model.py` above.
 
 | Claim to check | Lines | My verdict and correction |
 |---|---|---|
-| The banner calculates age and warns when the latest successful live refresh is missing, in the future, or older than 12 hours. | 13, 21–32 | Previously confirmed; revised layout and line references await my follow-up review |
-| Summary cards disclose missing hours/measurements, label partial rainfall sums, show source counts, and warn that elapsed forecasts are not observations. | 90–119 | Previously confirmed; revised layout and line references await my follow-up review |
-| The moon image uses the stored hunt-date cycle fraction. Sun and Moon panels show rise/set arrows, times to stored seconds, timezone, and date. Missing phases/times remain unavailable; no midnight is invented. | 122–183 | Previously confirmed; revised layout and line references await my follow-up review |
-| Per-town freshness and missing astronomy have their own warnings. | 186–198 | Previously confirmed; revised layout and line references await my follow-up review |
-| Hourly detail displays horizontally scrolling hour tiles with temperature, wind speed, FROM compass label and a downwind arrow, rainfall, and rain probability. Uniform sources are labeled once; mixed observations and forecasts are labeled on each tile. Unknown direction has no directional arrow. | 201–246 | Previously confirmed; revised layout and line references await my follow-up review |
-| Catalog failures are displayed as safe messages, and no available dates produces a friendly empty state. | 258–268 | Previously confirmed; revised layout and line references await my follow-up review |
-| Date, period, view, and town controls are here. The selected date and towns are passed to `load_board`; period selects calculations within the fetched date range. | 269–285 | Previously confirmed; revised layout and line references await my follow-up review |
-| Board failures and missing town results have friendly messages. | 286–298 | Previously confirmed; revised layout and line references await my follow-up review |
-| Comparison cards show the hunt prominently. Expandable sections contain the one-hour buffer, preceding 72 hours, and following local calendar day. Sun and Moon panels remain visible below the hunt metrics. Only all-day buffers show all weather summaries; other buffers show rain summaries. | 299–319 | Previously confirmed; revised layout and line references await my follow-up review |
-| Hourly detail includes the hunt and one-hour buffer, then astronomy. | 320–327 | Previously confirmed; revised layout and line references await my follow-up review |
-| Hourly-boundary and missing-data limits are explained on the page. | 328–333 | Previously confirmed; revised layout and line references await my follow-up review |
-| About includes student-project context, refresh/cache limits, Visual Crossing attribution, and the Render wake-up notice. | 337–344 | Previously confirmed; revised layout and line references await my follow-up review |
+| The banner calculates age and warns when the latest successful live refresh is missing, in the future, or older than 12 hours. | 13, 21–32 | ✔ Original guided review retained; moved references checked by assistant |
+| Summary cards disclose missing hours/measurements, label partial rainfall sums, show source counts, and warn that elapsed forecasts are not observations. | 90–119 | ✔ Original review plus November 29 follow-up judgments below |
+| The moon image uses the stored hunt-date cycle fraction. Sun and Moon panels show rise/set arrows, times to stored seconds, timezone, and date. Missing phases/times remain unavailable; no midnight is invented. | 122–183 | ✔ Original review plus November 29 follow-up judgments below |
+| Per-town freshness and missing astronomy have their own warnings. | 186–198 | ✔ Original guided review retained; moved references checked by assistant |
+| Hourly detail displays horizontally scrolling hour tiles with temperature, wind speed, FROM compass label and a downwind arrow, rainfall, and rain probability. Uniform sources are labeled once; mixed observations and forecasts are labeled on each tile. Unknown direction has no directional arrow. | 201–246 | ✔ Original review plus November 29 follow-up judgments below |
+| Catalog failures are displayed as safe messages, and no available dates produces a friendly empty state. | 258–268 | ✔ Original guided review retained; moved references checked by assistant |
+| Date, period, view, and town controls are here. The selected date and towns are passed to `load_board`; period selects calculations within the fetched date range. | 269–285 | ✔ Original guided review retained; moved references checked by assistant |
+| Board failures and missing town results have friendly messages. | 286–298 | ✔ Original guided review retained; moved references checked by assistant |
+| Comparison cards show the hunt prominently. Expandable sections contain the one-hour buffer, preceding 72 hours, and following local calendar day. Sun and Moon panels remain visible below the hunt metrics. Only all-day buffers show all weather summaries; other buffers show rain summaries. | 299–319 | ✔ Original review plus November 29 follow-up judgments below |
+| Hourly detail includes the hunt and one-hour buffer, then astronomy. | 320–327 | ✔ Original guided review retained; moved references checked by assistant |
+| Hourly-boundary and missing-data limits are explained on the page. | 328–333 | ✔ Original guided review retained; moved references checked by assistant |
+| About includes student-project context, refresh/cache limits, Visual Crossing attribution, and the Render wake-up notice. | 337–344 | ✔ Original guided review retained; moved references checked by assistant |
 
 ## November 29 follow-up: my confirmed judgments
 
@@ -105,9 +105,8 @@ code-review judgment.
 On the public site I also confirmed the corrected wind arrow, date-dependent
 Sun/Moon times and phase, all three context summaries, and the left-to-right
 hourly tiles with the weather fields and shared forecast label. These visual
-checks are separate from the four code judgments above. Remaining pending
-layout claims retain their status. The freshness-gate judgments are recorded
-in the later section below.
+checks are separate from the four code judgments above. Additional display
+and freshness-gate judgments are recorded in the later sections below.
 
 ## app/test_app.py — offline checks, not production weather
 
@@ -127,8 +126,8 @@ connections or weather API calls.
 
 In the original November 28 review, I confirmed the claims then checked. No
 incorrect explanation was identified, so I did not invent a ✘. The November 29
-follow-up records specific new judgments; other layout claims are not marked
-newly reviewed just because the page worked. I also checked the
+follow-up records specific new judgments; unchanged behavior retains the
+original review rather than being claimed as a new review. I also checked the
 meaning of the five-minute cache: it can trigger a new Supabase read on a later
 interaction, not a new Visual Crossing API call or an automatic background
 refresh every five minutes. A 72-hour fractional-boundary window can overlap
@@ -170,11 +169,43 @@ I also viewed and marked these claims ✔ Correct:
 
 These judgments complete my guided review of the freshness-check script and
 its workflow condition. They do not prove that GitHub has executed the new
-automatic schedule. The earlier pending layout claims retain their own status.
+automatic schedule. Additional display judgments follow below.
 
 ## New supporting test file
 
 `scripts/test_check_sync_due.py` contains five offline tests for fresh data,
 the 10-hour boundary, stale town state, missing state, and invalid clocks. It
 does not make database connections or weather requests. This description was
-checked by the assistant; I have not yet given a separate verdict on this file.
+checked by the assistant, then I viewed the five functions at lines 12–33
+and marked the explanation ✔ Correct: made-up times test the decisions without
+contacting the database or weather API.
+
+### Additional wind-trail judgments
+
+I viewed the one-hour timestamp condition at `app/streamlit_app.py` line 59
+and marked ✔ Correct: missing hourly directions leave gaps in the trail. I
+also viewed the opacity calculation and its use at lines 55–64 and marked
+✔ Correct: older readings are fainter and later readings are brighter.
+
+### Additional Sun/Moon judgments
+
+I viewed `app/streamlit_app.py` 164–166 and marked ✔ Correct: event times
+use the town's time zone, show seconds and dates, and remain unavailable when
+missing. I viewed 128–129 and marked ✔ Correct: a missing or invalid phase
+shows Phase unavailable instead of an invented phase. I viewed 171–173 and
+marked ✔ Correct: drawings are embedded images rather than inline SVG.
+
+### Final display follow-up judgments
+
+I viewed `app/streamlit_app.py` 217–224 and marked ✔ Correct: missing hourly
+measurements stay unavailable and missing wind direction has no invented
+arrow. I viewed 237–243 and marked ✔ Correct: tiles display each hour's
+stored temperature, wind speed, rainfall, and rain chance. I viewed 90–119
+and marked ✔ Correct: comparison cards retain the existing summary
+calculations, hourly coverage, and missing-data warnings.
+
+The original guided review remains the evidence for unchanged behavior. The
+assistant rechecked moved line references; my new judgments above cover the
+changed display behavior and freshness gate. Automatic scheduling still needs
+to be observed, and the screencast's genuine code-explanation correction
+requirement remains unresolved.

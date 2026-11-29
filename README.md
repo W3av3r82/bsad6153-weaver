@@ -90,7 +90,7 @@ elapsed forecasts are not verified observations. Missing coverage is disclosed.
   [code-tour judgments](docs/code_tour.md), and [peer-review record](docs/peer_review.md).
 
 Still to finish: observe an automatic run of the new freshness gate, address
-Kara's feedback, review the remaining new-code claims, resolve the screencast's
+Kara's feedback, resolve the screencast's
 code-tour correction requirement, record the screencast, and check final links.
 My combined review's format also needs checking against the requirement for
 three substantive comments. Completed work above is not a final submission.
