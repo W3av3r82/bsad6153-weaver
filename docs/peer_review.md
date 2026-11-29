@@ -1,0 +1,61 @@
+# Milestone 4 peer review
+
+## My review of Kara's project
+
+On November 29, 2026, I reviewed Kara Taylor's [main app PR #8](https://github.com/khoekstr/bsad6153-taylor/pull/8)
+and [follow-up PR #9](https://github.com/khoekstr/bsad6153-taylor/pull/9).
+I also tried Discover and Explore on her public website.
+
+I posted my review as a Comment on PR #8:
+[posted review](https://github.com/khoekstr/bsad6153-taylor/pull/8#pullrequestreview-6103559756).
+Both PRs were already merged when I reviewed them.
+
+## My judgment of the AI's first pass
+
+| AI finding | My judgment | Why I accepted it |
+|---|---|---|
+| Search and filter values are bound as SQL parameters instead of being pasted into the query. | Valid | Visitors should be able to change search values without changing the SQL structure. |
+| Failed queries and empty results show friendly messages without exposing internal database errors. | Valid | The user experience should not expose background details such as internal error information. |
+| The freshness banner warns when a successful update cannot be confirmed or is more than four days old. It recalculates the timestamp's age when the page renders. | Valid | This meets the freshness criteria. |
+
+The AI also noticed that the verification document did not record a deployed
+write-denial result. I asked whether that test was required and whether my own
+document recorded it. Part B requires it, but our own deployment check is also
+pending. We treated this as a remaining verification task before final submission,
+not an overdue requirement or proof that Kara had never run the test. It was not
+included in my posted review.
+
+## Improvement I found while using the site
+
+I found the topic options too varied to browse easily. Education and academia
+appear in several topic names, so I had to scroll to find related topics. Explore
+already has a Topic selector; my suggestion is to group specific topics under
+broader subjects and make those same groups available in Worth reading next.
+This observation came from my own visit, after the AI's first pass. The assistant
+helped me word it, and I approved the wording before posting.
+
+I also noticed that the purpose of the Discover and Explore controls was not
+clear to me until I clicked them. The posted suggestion focuses on subject grouping.
+
+## Strengths I may use in my own app
+
+I told Kara that her PRs gave me useful ideas for my project:
+
+- Check both the database login and active role against the expected reader role.
+- Clarify the difference between the latest successful sync and the age and
+  coverage of individual records.
+- Add a repeatable write-denial test using the deployed app's credentials and
+  record the actual result.
+
+These are possible improvements to consider during deployment and verification,
+not changes or tests I have already completed. My app already has role checks,
+per-town refresh information, forecast labels, and coverage counts, so I will
+compare those before adding anything. Kara's private notebook is outside my
+weather app's scope.
+
+## Feedback on my PR
+
+I have not confirmed any review from Kara on
+[my PR #9](https://github.com/W3av3r82/bsad6153-weaver/pull/9).
+Once her feedback arrives, I still need to record each substantive comment,
+my response, and any resulting changes here.

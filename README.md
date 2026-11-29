@@ -1,12 +1,12 @@
-# BSAD 6153 Project: &lt;your project name&gt;
+# Kansas Hunt Weather — BSAD 6153
 
 **Student:** Joshua Weaver
 **My decision:** Which day and hunting location in Kansas should I prioritize for whitetail hunting based on wind, temperature, precipitation, lunar cycle, sunrise/sunset, and moonrise/moonset?
-**Website:** &lt;your domain, from Week 4&gt;
+**Website:** [kanzahuntweather.me](https://kanzahuntweather.me)
 
 **Data source:** Visual Crossing Timeline Weather API.
 
-**Current status:** I have weather and astronomy data for Marquette and Elk City stored in Supabase. Forecasts update automatically twice a day through GitHub Actions. I’ve checked the data, tested failed runs, and confirmed that running the same saved data again doesn’t create duplicates. My website now runs locally with town comparisons and hourly details. I checked three displayed numbers against Supabase; deployment and peer review are next.
+**Current status:** My website is live on my own domain with town comparisons and hourly details for Marquette and Elk City. Forecasts update automatically twice a day through GitHub Actions, and the site warns when the last successful refresh is more than 12 hours old. I checked three displayed numbers against Supabase and tested that the reader credentials used by the deployed app allow reads but deny the tested writes. I posted my review of Kara’s project; her feedback on mine, two timed website uses, a resulting improvement, and the screencast are still pending.
 
 This repository is one complete AI system, built over eight weeks: a real API, synced on a schedule into a
 PostgreSQL database, shown on a public website, with a chatbot and an agent that answer and act from your
@@ -136,8 +136,33 @@ summary totals together. Wind values are hourly speeds, not gusts.
 Render's free tier sleeps after 15 minutes without inbound traffic; waking
 typically takes about a minute. The app's About section explains this behavior.
 See [Render's free-tier documentation](https://render.com/docs/free).
-The website URL and domain renewal price will be added after they are verified;
-neither has been claimed as completed yet.
+
+### My live website and domain
+
+I deployed from `main` on Render's free plan on **November 29, 2026** and
+checked that Town comparison and Hourly detail loaded. My public website is
+[kanzahuntweather.me](https://kanzahuntweather.me); the Render address is
+[bsad6153-weaver.onrender.com](https://bsad6153-weaver.onrender.com).
+Render verified the main domain and `www` and issued HTTPS certificates for
+both. The `www` address is configured to redirect to the main domain.
+
+I registered `kanzahuntweather.me` through Namecheap's student offer for a
+free first year. The domain page lists expiration as **November 29, 2027**.
+Namecheap quoted **$23.98 USD for a one-year renewal** when I checked on
+**November 28, 2026**. That is the quoted price, not a payment I made or a
+guaranteed future rate. Auto-renew is off.
+
+My Namecheap BasicDNS records point the domain to Render:
+
+| Type | Host | Value | Purpose |
+|---|---|---|---|
+| A | `@` | `216.24.57.1` | Sends the main domain to Render's address. |
+| CNAME | `www` | `bsad6153-weaver.onrender.com` | Sends the `www` name to my Render service. |
+
+Both records use a 30-minute TTL. I replaced the four original GitHub Pages
+A records when connecting Render. See [app verification](docs/app_verification.md)
+for the public-view checks and the permission-denied results, and
+[peer review](docs/peer_review.md) for my posted review and judgments.
 
 ---
 

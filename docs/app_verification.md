@@ -51,11 +51,57 @@ dated match verifies displayed stored values, not weather forecast accuracy.
 The assistant transcribed this evidence from my screenshot and SQL output;
 it did not independently rerun the live query.
 
+## Public deployment and views
+
+On November 29, 2026, Render successfully deployed commit `d4b8649` from
+`main` on the free plan. I opened the public website and checked Town comparison
+and Hourly detail. Both loaded weather data. The Marquette hourly view showed
+8/8 hourly bins for November 29, Morning. The freshness banner warned that the
+last successful live refresh was November 28 at 9:46 p.m. CST, 12.1 hours old.
+This confirms the views loaded and the stale-data warning appeared; it does not
+independently verify every displayed value.
+
+Render showed both the main domain and `www` as verified with certificates
+issued. I confirmed that [kanzahuntweather.me](https://kanzahuntweather.me)
+loaded the app over HTTPS. Render also serves it at
+[bsad6153-weaver.onrender.com](https://bsad6153-weaver.onrender.com).
+
+## Write-denial test using the deployed reader credentials
+
+On November 29, 2026, after deploying the app, I ran:
+
+```bash
+.venv/bin/python -B scripts/check_permissions.py
+```
+
+I ran this in my local Terminal. The script read `APP_DATABASE_URL` from my
+local `.env`, the same connection value I had copied into Render's
+`APP_DATABASE_URL`. This was a test using the deployed app's credentials,
+not a command executed inside Render. No credential values are included here.
+
+| Check | Result shown in Terminal |
+|---|---|
+| `SELECT current_user` | `app_reader` |
+| `SELECT count(*) FROM public.hourly_weather` | Read succeeded: 2,385 hourly records |
+| `DELETE FROM public.hourly_weather WHERE FALSE` | Permission denied, SQLSTATE `42501` |
+| Zero-row INSERT into `public.locations` | Permission denied, SQLSTATE `42501` |
+
+The INSERT statement was:
+
+```sql
+INSERT INTO public.locations (name, latitude, longitude, timezone)
+SELECT 'permission_test', 0, 0, 'UTC' WHERE FALSE;
+```
+
+The script reported `PASS: read allowed; INSERT and DELETE denied.` Both write
+probes targeted zero rows, and the script rolled back the test transactions.
+No test changes were committed. These results check the named tables and
+operations, not every possible database permission. The assistant transcribed
+the result from my Terminal screenshot; it did not independently rerun the test.
+
 ## Remaining verification
 
 - Guided code-tour review completed November 28; confirmed claims are marked
   ✔ in `docs/code_tour.md`. No genuine ✘ was found; the screencast correction
   requirement remains unresolved rather than fabricated.
-- Demonstrate write denial using the deployed app's credentials once Render
-  is configured. Prior reader-account tests do not replace this deployment check.
-- Review deployed behavior and any changes made after these local checks.
+- Review any further changes made after these deployment checks.
