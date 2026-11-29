@@ -41,3 +41,9 @@ assistant built that follow-up. The arrow shows where the wind blows, while
 FROM labels where it comes from. A shared forecast label is used when every
 hour is a forecast; mixed sources keep their labels. I have not timed this
 layout yet.
+
+I then asked for a clock-like wind visual in the town comparison: an arrow for
+the final direction and a fading trail back to the starting direction. The
+assistant added a FROM compass using consecutive available hourly readings,
+with the last available hour labeled and gaps left unconnected. I still need
+to inspect it and measure whether the revised layout helps me decide faster.
