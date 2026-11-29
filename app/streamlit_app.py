@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from html import escape
 import math
+import base64
 
 import streamlit as st
 from read_model import DataUnavailable, load_board, load_catalog
@@ -88,7 +89,7 @@ def moon_icon(phase):
              'Last quarter' if abs(value-.75) < .015 else
              'Waxing crescent' if value < .25 else 'Waxing gibbous' if value < .5 else
              'Waning gibbous' if value < .75 else 'Waning crescent')
-    svg = (f'<svg width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="{label}">'
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="{label}">'
            '<circle cx="34" cy="34" r="30" fill="#29313c" stroke="#9ca9b9"/>'
            f'<polygon points="{points}" fill="#f2ecd7"/></svg>')
     return svg, label
@@ -97,7 +98,7 @@ def moon_icon(phase):
 def astronomy(day, zone):
     st.markdown('**Sun and Moon · hunt date**')
     moon, phase_label = moon_icon(day.get('moon_phase'))
-    sun = ('<svg width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="Sun">'
+    sun = ('<svg xmlns="http://www.w3.org/2000/svg" width="68" height="68" viewBox="0 0 68 68" role="img" aria-label="Sun">'
            '<circle cx="34" cy="34" r="18" fill="#efbe57"/>' + ''.join(
                f'<path d="M {34+24*math.cos(a):.1f} {34+24*math.sin(a):.1f} '
                f'L {34+31*math.cos(a):.1f} {34+31*math.sin(a):.1f}" '
@@ -115,6 +116,9 @@ def astronomy(day, zone):
                     f'<div style="font-size:12px;opacity:.8">{label}</div>'
                     f'<div style="font-weight:600;font-size:14px">{escape(time)}</div>'
                     f'<div style="font-size:12px;opacity:.7">{escape(date)}</div></div>')
+        if icon.startswith('<svg'):
+            encoded = base64.b64encode(icon.encode('utf-8')).decode('ascii')
+            icon = f'<img src="data:image/svg+xml;base64,{encoded}" width="68" height="68" alt="{title}: {subtitle or title}">'
         with column:
             st.html(f'<section style="text-align:center;border:1px solid #7c897755;'
                     f'border-radius:14px;padding:14px 6px" aria-label="{title} rise and set">'

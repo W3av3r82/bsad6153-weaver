@@ -57,8 +57,10 @@ claim that 73 full hourly totals are an exact 72-hour measurement.
 
 The assistant updated this section on November 29 after the visual-layout change.
 The earlier guided review is historical; I have not yet confirmed the revised
-layout. Lines 169–174 add presentation-only styling, and lines 54–64 display
-weather metrics in pairs. The same summary calculations supply their values.
+layout. Lines 173–178 add presentation-only styling, and lines 55–65 display
+weather metrics in pairs. The same summary calculations supply their values. The initial live view
+showed times and arrows but no icons: Streamlit stripped the inline SVG. The
+assistant changed these to embedded SVG images; visual confirmation is pending.
 
 This file displays the two views and calls the data-access module. It does
 not itself read environment secrets, open a database connection, or execute
@@ -66,18 +68,18 @@ SQL; those operations are in `read_model.py` above.
 
 | Claim to check | Lines | My verdict and correction |
 |---|---|---|
-| The banner calculates age and warns when the latest successful live refresh is missing, in the future, or older than 12 hours. | 12, 20–31 | Previously confirmed; revised layout and line references await my follow-up review |
-| Summary cards disclose missing hours/measurements, label partial rainfall sums, show source counts, and warn that elapsed forecasts are not observations. | 38–66 | Previously confirmed; revised layout and line references await my follow-up review |
-| The moon image uses the stored hunt-date cycle fraction. Sun and Moon panels show rise/set arrows, times to stored seconds, timezone, and date. Missing phases/times remain unavailable; no midnight is invented. | 69–127 | Previously confirmed; revised layout and line references await my follow-up review |
-| Per-town freshness and missing astronomy have their own warnings. | 130–142 | Previously confirmed; revised layout and line references await my follow-up review |
-| Hourly detail displays source, temperature, wind speed, direction, rainfall, and rain probability from available bins. | 145–165 | Previously confirmed; revised layout and line references await my follow-up review |
-| Catalog failures are displayed as safe messages, and no available dates produces a friendly empty state. | 177–187 | Previously confirmed; revised layout and line references await my follow-up review |
-| Date, period, view, and town controls are here. The selected date and towns are passed to `load_board`; period selects calculations within the fetched date range. | 188–204 | Previously confirmed; revised layout and line references await my follow-up review |
-| Board failures and missing town results have friendly messages. | 205–217 | Previously confirmed; revised layout and line references await my follow-up review |
-| Comparison cards show the hunt prominently. Expandable sections contain the one-hour buffer, preceding 72 hours, and following local calendar day. Sun and Moon panels remain visible below the hunt metrics. Only all-day buffers show all weather summaries; other buffers show rain summaries. | 218–238 | Previously confirmed; revised layout and line references await my follow-up review |
-| Hourly detail includes the hunt and one-hour buffer, then astronomy. | 239–246 | Previously confirmed; revised layout and line references await my follow-up review |
-| Hourly-boundary and missing-data limits are explained on the page. | 247–252 | Previously confirmed; revised layout and line references await my follow-up review |
-| About includes student-project context, refresh/cache limits, Visual Crossing attribution, and the Render wake-up notice. | 256–263 | Previously confirmed; revised layout and line references await my follow-up review |
+| The banner calculates age and warns when the latest successful live refresh is missing, in the future, or older than 12 hours. | 13, 21–32 | Previously confirmed; revised layout and line references await my follow-up review |
+| Summary cards disclose missing hours/measurements, label partial rainfall sums, show source counts, and warn that elapsed forecasts are not observations. | 39–67 | Previously confirmed; revised layout and line references await my follow-up review |
+| The moon image uses the stored hunt-date cycle fraction. Sun and Moon panels show rise/set arrows, times to stored seconds, timezone, and date. Missing phases/times remain unavailable; no midnight is invented. | 70–131 | Previously confirmed; revised layout and line references await my follow-up review |
+| Per-town freshness and missing astronomy have their own warnings. | 134–146 | Previously confirmed; revised layout and line references await my follow-up review |
+| Hourly detail displays source, temperature, wind speed, direction, rainfall, and rain probability from available bins. | 149–169 | Previously confirmed; revised layout and line references await my follow-up review |
+| Catalog failures are displayed as safe messages, and no available dates produces a friendly empty state. | 181–191 | Previously confirmed; revised layout and line references await my follow-up review |
+| Date, period, view, and town controls are here. The selected date and towns are passed to `load_board`; period selects calculations within the fetched date range. | 192–208 | Previously confirmed; revised layout and line references await my follow-up review |
+| Board failures and missing town results have friendly messages. | 209–221 | Previously confirmed; revised layout and line references await my follow-up review |
+| Comparison cards show the hunt prominently. Expandable sections contain the one-hour buffer, preceding 72 hours, and following local calendar day. Sun and Moon panels remain visible below the hunt metrics. Only all-day buffers show all weather summaries; other buffers show rain summaries. | 222–242 | Previously confirmed; revised layout and line references await my follow-up review |
+| Hourly detail includes the hunt and one-hour buffer, then astronomy. | 243–250 | Previously confirmed; revised layout and line references await my follow-up review |
+| Hourly-boundary and missing-data limits are explained on the page. | 251–256 | Previously confirmed; revised layout and line references await my follow-up review |
+| About includes student-project context, refresh/cache limits, Visual Crossing attribution, and the Render wake-up notice. | 260–267 | Previously confirmed; revised layout and line references await my follow-up review |
 
 ## app/test_app.py — offline checks, not production weather
 
