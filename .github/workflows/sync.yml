@@ -4,7 +4,7 @@ on:
   schedule:
     # Hourly opportunities; the gate skips the API until data is 10 hours old.
     # GitHub can delay/drop scheduled events; this is not a timing guarantee.
-    - cron: '23 * * * *'
+    - cron: '42 * * * *'
   workflow_dispatch:
 
 permissions:

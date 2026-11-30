@@ -299,3 +299,18 @@ schedule still needs observation; a manual run cannot prove scheduling.
 
 A live read-only gate check using the app_reader credential returned refresh
 due. This check made no API calls and wrote no database records.
+
+## November 29 evening: manual diagnostic and schedule timing
+
+[Manual workflow #26](https://github.com/W3av3r82/bsad6153-weaver/actions/runs/46329316260)
+completed successfully. Its gate reported refresh due. Database Run 33 fetched
+684 hourly records, inserted 48, updated 636, and reported queryCost=2. The
+workflow log recorded that result at November 29, 6:31:54 p.m. CST. This
+confirms manual execution, not automatic scheduling.
+
+The student first changed the hourly minute from 17 to 23 through GitHub
+as a recovery attempt. At the student's request, it was then moved to minute
+42 so the next opportunity would be November 29 at 6:42 p.m. CST, five minutes
+after the request. It remains hourly; this is not a five-minute polling
+schedule. GitHub can delay or drop triggers. Automatic execution remains
+unverified, and fresh data should skip the weather request.

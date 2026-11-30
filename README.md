@@ -454,7 +454,7 @@ silently labeling unknown data.
 ### GitHub Actions schedule and secrets
 
 `.github/workflows/sync.yml` supports a manual **Run workflow** button and a
-schedule at **17 minutes past every hour (UTC)**. A read-only freshness check
+schedule at **42 minutes past every hour (UTC)**. A read-only freshness check
 looks at the latest successful live run and both towns' refresh bookmarks.
 The weather API is called only when a required timestamp is missing or at least
 **10 hours old**. Fresh results skip the weather request. Invalid future or
