@@ -55,10 +55,15 @@ weather app's scope.
 
 ## Feedback on my PR
 
-I have not confirmed any review from Kara on
-[my PR #9](https://github.com/W3av3r82/bsad6153-weaver/pull/9).
-Once her feedback arrives, I still need to record each substantive comment,
-my response, and any resulting changes here.
+Kara posted [her feedback on PR #9](https://github.com/W3av3r82/bsad6153-weaver/pull/9#issuecomment-7259485266).
+
+| Feedback | My decision and action |
+|---|---|
+| Town and date values are safely passed as SQL parameters. | This confirms a strength; no code change needed. |
+| Repeat the town name near hourly results. | I pointed out that the selector already names the town, then agreed that a heading directly above the tiles would make screenshots and scrolling clearer. The assistant added “Town · Hourly weather” before the hourly results. Live confirmation and a posted reply are still pending. |
+| The freshness warning is confusing for past hunt dates. | Received; I have not yet decided how to address this. |
+
+I still need to decide on the past-date warning and post my responses to Kara.
 
 ## Links shared and review format
 

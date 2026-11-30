@@ -322,6 +322,7 @@ def main():
         day, hours, zone, window = town_context(place, board, hunt_date, period)
         if window:
             extended = (window[0]-timedelta(hours=1), window[1]+timedelta(hours=1))
+            st.subheader(place['name'].split(',')[0] + ' · Hourly weather')
             st.caption('Hourly detail includes the full hunt plus the one-hour buffer on both sides.')
             hourly_table(hours, extended, zone)
         astronomy(day, zone)

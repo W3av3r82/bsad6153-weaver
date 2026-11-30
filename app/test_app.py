@@ -132,6 +132,7 @@ class PageTests(unittest.TestCase):
             page.selectbox[1].select('Hourly detail').run()
             self.assertFalse(page.exception)
             self.assertTrue(any('Wind arrows point' in item.value for item in page.caption))
+            self.assertTrue(any(item.value == 'Marquette · Hourly weather' for item in page.subheader))
             page.selectbox[2].select(TOWNS[1]).run()
             self.assertEqual(load.call_args.args[1], (TOWNS[1],))
 

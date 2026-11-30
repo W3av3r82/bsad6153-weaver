@@ -85,9 +85,9 @@ SQL; those operations are in `read_model.py` above.
 | Date, period, view, and town controls are here. The selected date and towns are passed to `load_board`; period selects calculations within the fetched date range. | 269–285 | ✔ Original guided review retained; moved references checked by assistant |
 | Board failures and missing town results have friendly messages. | 286–298 | ✔ Original guided review retained; moved references checked by assistant |
 | Comparison cards show the hunt prominently. Expandable sections contain the one-hour buffer, preceding 72 hours, and following local calendar day. Sun and Moon panels remain visible below the hunt metrics. Only all-day buffers show all weather summaries; other buffers show rain summaries. | 299–319 | ✔ Original review plus November 29 follow-up judgments below |
-| Hourly detail includes the hunt and one-hour buffer, then astronomy. | 320–327 | ✔ Original guided review retained; moved references checked by assistant |
-| Hourly-boundary and missing-data limits are explained on the page. | 328–333 | ✔ Original guided review retained; moved references checked by assistant |
-| About includes student-project context, refresh/cache limits, Visual Crossing attribution, and the Render wake-up notice. | 337–344 | ✔ Original guided review retained; moved references checked by assistant |
+| Hourly detail includes the hunt and one-hour buffer, then astronomy. | 320–328 | ✔ Original guided review retained; moved references checked by assistant |
+| Hourly-boundary and missing-data limits are explained on the page. | 329–334 | ✔ Original guided review retained; moved references checked by assistant |
+| About includes student-project context, refresh/cache limits, Visual Crossing attribution, and the Render wake-up notice. | 338–345 | ✔ Original guided review retained; moved references checked by assistant |
 
 ## November 29 follow-up: my confirmed judgments
 
@@ -209,3 +209,10 @@ assistant rechecked moved line references; my new judgments above cover the
 changed display behavior and freshness gate. Automatic scheduling still needs
 to be observed, and the screencast's genuine code-explanation correction
 requirement remains unresolved.
+
+### Peer-feedback follow-up: hourly town heading
+
+At Kara's suggestion, I approved repeating the selected town above the hourly
+tiles. `app/streamlit_app.py` line 325 now displays the town name plus
+“Hourly weather.” My approval of the change is recorded; I have not yet
+confirmed its live appearance or reviewed this new line.
