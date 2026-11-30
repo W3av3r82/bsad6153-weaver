@@ -314,3 +314,17 @@ as a recovery attempt. At the student's request, it was then moved to minute
 after the request. It remains hourly; this is not a five-minute polling
 schedule. GitHub can delay or drop triggers. Automatic execution remains
 unverified, and fresh data should skip the weather request.
+
+## Automatic-trigger issue remains unresolved
+
+As of November 29 at 7:57 p.m. CST, the run history still showed no automatic
+run newer than #25. Neither the 6:42 nor 7:42 p.m. opportunity had produced a
+visible scheduled run. Manual #26 succeeded; changing the schedule minute did
+not demonstrate a fix. The workflow is enabled and on the default branch;
+the repository is active and not a fork, and no queued/in-progress backlog
+was visible. GitHub's internal cause is not established.
+
+The evidence and a support/community report are saved in
+[forecast_sync_trigger_report.md](forecast_sync_trigger_report.md). The report
+has not been submitted. Keep the existing stale-data warning and do not claim
+the new automatic schedule is verified.
