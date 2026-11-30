@@ -6,7 +6,7 @@
 
 **Data source:** Visual Crossing Timeline Weather API.
 
-**Current status:** My website is live on my own domain with town comparisons and hourly details for Marquette and Elk City. GitHub Actions is configured to check freshness hourly and request forecasts when the last successful live refresh or either town is at least 10 hours old, and the site warns when the last successful refresh is more than 12 hours old. I checked three displayed numbers against Supabase and tested that the reader credentials used by the deployed app allow reads but deny the tested writes. I posted my review of Kara’s project; I completed two timed website uses and improved the layout based on them. Her feedback on mine and the screencast are still pending.
+**Current status:** My website is live on my own domain with town comparisons and hourly details for Marquette and Elk City. GitHub Actions is configured to check freshness hourly and request forecasts when the last successful live refresh or either town is at least 10 hours old, and the site warns when the last successful refresh is more than 12 hours old. I checked three displayed numbers against Supabase and tested that the reader credentials used by the deployed app allow reads but deny the tested writes. I posted my review of Kara’s project; I completed two timed website uses and improved the layout based on them. I addressed Kara’s feedback and posted my response. The screencast is still pending.
 
 This repository is one complete AI system, built over eight weeks: a real API, synced on a schedule into a
 PostgreSQL database, shown on a public website, with a chatbot and an agent that answer and act from your
@@ -89,8 +89,7 @@ elapsed forecasts are not verified observations. Missing coverage is disclosed.
 - [App verification](docs/app_verification.md), [two timed uses](docs/usage_log.md),
   [code-tour judgments](docs/code_tour.md), and [peer-review record](docs/peer_review.md).
 
-Still to finish: observe an automatic run of the new freshness gate, address
-Kara's feedback, resolve the screencast's
+Still to finish: document the latest automatic-run evidence, resolve the screencast's
 code-tour correction requirement, record the screencast, and check final links.
 My combined review's format also needs checking against the requirement for
 three substantive comments. Completed work above is not a final submission.
