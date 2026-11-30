@@ -278,6 +278,10 @@ def main():
         view = st.selectbox('View', ('Town comparison', 'Hourly detail'))
     st.caption('Morning: sunrise −30 min to noon · Afternoon: 1 p.m. to sunset +30 min · '
                'All day: sunrise −30 min to sunset +30 min. These are planning windows, not legal hunting hours.')
+    if hunt_date < today:
+        st.info('Viewing a past hunt date. The refresh banner reports when live forecasts were last retrieved, '
+                'not the age or accuracy of this selected day’s records. Check the source labels: '
+                'observations and saved forecasts are different; forecasts remain predictions after their date passes.')
     names = TOWNS
     if view == 'Hourly detail':
         names = (st.selectbox('Town', TOWNS, format_func=lambda x: x.split(',')[0]),)

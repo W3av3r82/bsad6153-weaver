@@ -61,9 +61,10 @@ Kara posted [her feedback on PR #9](https://github.com/W3av3r82/bsad6153-weaver/
 |---|---|
 | Town and date values are safely passed as SQL parameters. | This confirms a strength; no code change needed. |
 | Repeat the town name near hourly results. | I pointed out that the selector already names the town, then agreed that a heading directly above the tiles would make screenshots and scrolling clearer. The assistant added “Town · Hourly weather” before the hourly results. Live confirmation and a posted reply are still pending. |
-| The freshness warning is confusing for past hunt dates. | Received; I have not yet decided how to address this. |
+| The freshness warning is confusing for past hunt dates. | On November 30, I agreed to keep historical dates available and clarify the banner. The assistant added a past-date notice explaining that the banner refers to live forecast retrieval, not the selected day’s age or accuracy. Observations and saved forecasts retain their source labels. Live confirmation and a posted reply are pending. |
 
-I still need to decide on the past-date warning and post my responses to Kara.
+Both suggested display changes are implemented. I still need to confirm the
+live changes and post my responses to Kara.
 
 ## Links shared and review format
 
