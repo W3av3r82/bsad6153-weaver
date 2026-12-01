@@ -134,7 +134,8 @@ refresh every five minutes. A 72-hour fractional-boundary window can overlap
 73 whole hourly bins; the page discloses that approximation.
 
 The screencast instruction asks for one actual ✘ and its correction. That item
-still needs a genuine code-explanation correction or instructor guidance.
+is not fully demonstrated in the existing recording. A genuine outdated
+reference was later corrected in writing below; the video remains unchanged.
 The wind-arrow display bug below is a real correction, but is not automatically
 proof that an earlier code-tour explanation was wrong. These confirmations do not establish live forecast accuracy or
 replace deployed credential verification.
@@ -207,13 +208,13 @@ calculations, hourly coverage, and missing-data warnings.
 The original guided review remains the evidence for unchanged behavior. The
 assistant rechecked moved line references; my new judgments above cover the
 changed display behavior and freshness gate. Automatic scheduling still needs
-to be observed, and the screencast's genuine code-explanation correction
-requirement remains unresolved.
+to be observed. The written-reference correction found after recording is
+documented below; it is not claimed to appear in the screencast.
 
 ### Peer-feedback follow-up: hourly town heading
 
 At Kara's suggestion, I approved repeating the selected town above the hourly
-tiles. `app/streamlit_app.py` line 325 now displays the town name plus
+tiles. `app/streamlit_app.py` line 329 displays the town name plus
 “Hourly weather.” My approval of the change is recorded; I have not yet
 confirmed its live appearance or reviewed this new line.
 
@@ -224,3 +225,21 @@ explains that the banner measures the last live forecast retrieval, not the
 age or accuracy of the selected day's records. Existing observation and
 forecast labels remain. The condition and message at `app/streamlit_app.py`
 281–284 were checked by the assistant; my follow-up review is pending.
+
+### Written correction found after recording — November 30
+
+✘ **Earlier explanation:** the hourly-town-heading paragraph cited line 325
+as the line that displays the town name and “Hourly weather.”
+
+✔ **Correction:** line 325 selects the town record with
+`place = board['places'][0]`. The heading is displayed by `st.subheader` at
+line **329**. The reference became outdated after the past-date notice added
+four lines above it. The assistant found this mismatch during a recheck,
+explained it to me, and I agreed to correct the written tour. This is an
+outdated reference, not a newly discovered weather-calculation error.
+
+I chose to keep my existing recording. This correction was documented after
+recording and is not claimed to appear in the video. The video discusses the
+separate wind-arrow code correction. The instructor determines whether the
+written reference correction meets the intended code-tour criterion; it does
+not change the video's contents or length.

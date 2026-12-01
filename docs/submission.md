@@ -30,8 +30,10 @@ preparation, not an independent verification of the finished video.
 ## Limits still to resolve
 
 The code-tour requirement asks for a genuine incorrect explanation and its
-correction. The wind-arrow bug and fix are documented, but have not been
-claimed to prove that an earlier code-tour explanation was wrong. My review
+correction. After recording, an outdated code-tour reference was corrected
+from line 325 to 329. That written correction is not in the existing video,
+which discusses the separate wind-arrow bug and fix. I chose to keep the
+recording unchanged. My review
 of Kara’s project was posted as one combined review with several substantive
 points; its format still needs checking against the requirement for three
 substantive comments. Automatic checks have occurred, but reliable hourly

@@ -102,6 +102,7 @@ the result from my Terminal screenshot; it did not independently rerun the test.
 ## Remaining verification
 
 - Guided code-tour review completed November 28; confirmed claims are marked
-  ✔ in `docs/code_tour.md`. No genuine ✘ was found; the screencast correction
-  requirement remains unresolved rather than fabricated.
+  ✔ in `docs/code_tour.md`. A later outdated line reference was corrected
+  in writing from 325 to 329 after recording. The existing video remains
+  unchanged and is not claimed to show that written correction.
 - Review any further changes made after these deployment checks.
