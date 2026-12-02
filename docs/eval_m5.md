@@ -10,8 +10,9 @@ My counts: **5 correct, 3 partial, 7 wrong**.
 
 Primary accuracy counts partial as zero: **5/15 = 33.3%**. A separately labeled
 half-credit sensitivity measure is **(5 + 0.5×3)/15 = 43.3%**. This arithmetic
-policy does not change any of my individual grades. I can revise the reporting
-policy explicitly; it is not an automatic regrade.
+policy does not change any of my individual grades. During the guided report
+review, I explicitly approved reporting both measures with their scoring
+methods clearly labeled; this is not an automatic regrade.
 
 I clarified during grading that unnecessary follow-up questions are wrong;
 follow-ups that genuinely require my input can be partial. I revised Q10

@@ -1,5 +1,5 @@
 # Implementation Brief: Should This Use AI?
-**Joshua Weaver | November 29, 2026 | Version 2**
+**Joshua Weaver | December 1, 2026 | Version 3**
 
 ## 1. My workflow
 Twice weekly, I compare Marquette and Elk City hunts by switching between two weather sites, lunar information, and sunrise/sunset information. My [manual baseline](baseline_log.md) now contains three sessions: October 28, **14:07**; November 28 on iPad, **12:02**, planning a December 2 hunt; and November 28 on phone, **13:35**, planning a December 6 hunt. All confidence ratings were **4/5**. Mean time is **13:15**, median **13:35**. The two new entries were reported the next day, and different devices limit comparability. Wasted trips sacrifice limited rut-season opportunities amid classes and personal obligations.
@@ -33,7 +33,7 @@ frequency and questions per decision remain unmeasured. More questions, tests,
 retries and changed prices increase the estimate. See [evaluation report](eval_m5.md).
 
 Stay on the free plan without adding a payment card. The account screenshot
-confirms Free; direct confirmation of no card is still pending. Project-only
+confirms Free; I confirmed December 1 that I did not add a payment card. Project-only
 key and password stay private. Code caps question length, response tokens,
 tool steps and browser-session questions. Free account rate/token limits still
 apply. Other hosting/database/weather costs remain within their existing free

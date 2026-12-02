@@ -66,8 +66,17 @@ These are my judgments; they are not proof every field or explanation was flawle
 ## Still to finish
 
 - Review the final changed source and revised local behavior.
-- Confirm no payment card was added to the free provider account.
-- Review the report's accuracy policy and usage-based cost assumptions.
+- No-card check completed: I confirmed December 1 that I did not add a payment card.
+- Scoring policy approved: report both full-credit and half-credit-partial measures. Usage-based cost assumptions still need review.
 - Deploy only after review; check signed-out dashboard and signed-in chatbot
   on the public site. Share the password privately with instructors.
 - Record the Milestone 5 screencast and prepare final submission links.
+
+## Guided source and report review after the draft PR
+
+I opened the linked sections for password sign-in, the read-only connection
+and role checks, chatbot limits, code-generated freshness/sources, the fixed
+hourly SQL and evaluation runner. I acknowledged seeing those sections; this
+does not claim I independently verified every line or repeated all tests.
+I explicitly approved reporting both 33.3% fully correct and 43.3% with
+half-credit for partial answers, with the scoring methods clearly labeled.

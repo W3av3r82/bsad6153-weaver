@@ -65,8 +65,8 @@ Model output is displayed as plain text, without external images or HTML.
 
 I selected Groq Free ($0 current plan shown in my screenshot), created a
 Kansas Hunt Weather project and dedicated key, and confirmed saving the key
-locally and in Render. The assistant has not independently inspected billing
-payment methods. I must confirm no card was added for the assignment.
+locally and in Render. I confirmed during the December 1 review: “I did not add a payment card.”
+The assistant has not independently inspected billing payment methods.
 My account screenshot lists GPT OSS 120B limits of 30 requests/minute,
 1,000/day, 8,000 tokens/minute and 200,000/day. These are observed account
 limits, not promises of unlimited free use. I enabled Inference APIs ZDR in
