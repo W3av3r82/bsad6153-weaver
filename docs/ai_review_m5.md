@@ -67,7 +67,7 @@ These are my judgments; they are not proof every field or explanation was flawle
 
 - Review the final changed source and revised local behavior.
 - No-card check completed: I confirmed December 1 that I did not add a payment card.
-- Scoring policy approved: report both full-credit and half-credit-partial measures. Usage-based cost assumptions still need review.
+- Scoring policy approved: report both full-credit and half-credit-partial measures. I also approved the usage-based cost assumptions during the guided report review.
 - Deploy only after review; check signed-out dashboard and signed-in chatbot
   on the public site. Share the password privately with instructors.
 - Record the Milestone 5 screencast and prepare final submission links.
@@ -80,3 +80,7 @@ hourly SQL and evaluation runner. I acknowledged seeing those sections; this
 does not claim I independently verified every line or repeated all tests.
 I explicitly approved reporting both 33.3% fully correct and 43.3% with
 half-credit for partial answers, with the scoring methods clearly labeled.
+
+I approved the early monthly cost scenario: three observed weekly planning
+decisions extrapolated to 30 days, assuming one chatbot question per decision.
+I understand actual chatbot adoption is unmeasured and extra questions/tests add usage.

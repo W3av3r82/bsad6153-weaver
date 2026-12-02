@@ -30,7 +30,8 @@ pace to 30 days, with an explicit assumption of one chatbot question per
 decision, gives about 12.86 questions and **$0.0171/month** at the paid
 counterfactual rate. These were dashboard/SQL decisions, so ongoing chatbot
 frequency and questions per decision remain unmeasured. More questions, tests,
-retries and changed prices increase the estimate. See [evaluation report](eval_m5.md).
+retries and changed prices increase the estimate. I approved these explicitly labeled assumptions during the December 1 review.
+See [evaluation report](eval_m5.md).
 
 Stay on the free plan without adding a payment card. The account screenshot
 confirms Free; I confirmed December 1 that I did not add a payment card. Project-only

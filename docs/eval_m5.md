@@ -125,8 +125,10 @@ Assuming **one chatbot question per decision** gives **$0.0171/month** on
 this paid counterfactual, or $0 while free limits cover usage. The one-question
 assumption is not measured chatbot adoption: these logged decisions used SQL
 or the dashboard, and extra questions, tests and retries can increase usage.
-This is an early scenario, not a sustained-use forecast. No hunting-success
-benefit is inferred from it.
+This is an early scenario, not a sustained-use forecast. During the December 1
+report review, I approved the three-decisions-per-week extrapolation and the
+explicit one-chatbot-question-per-decision assumption as reasonable for this
+early estimate. No hunting-success benefit is inferred from it.
 
 ## Changes after the run
 
