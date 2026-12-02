@@ -14,12 +14,30 @@ Twice weekly, I compare Marquette and Elk City hunts by switching between two we
 ## 3. Value hypothesis
 **Target: ≤5 minutes**, versus the three-session manual baseline (median **13:35**, mean **13:15**). Time at least five real decisions in the Milestone 4 [usage log](usage_log.md), including follow-up/outside verification; compare median time with target. Record confidence/gaps/rejections; compare dashboard-only versus AI sessions. Reliability means current data, preference compliance, explanations, and uncertainty—not deer encounters. One assisted trial took **8:41**, including follow-up, and helped me favor Marquette. This is early evidence only; independent and sustained savings remain unproven.
 
-## 4. Early cost estimate
-Assume nine sessions/month × 20 AI responses, averaging 4,000 input and 1,000 billed output tokens/response, including billed reasoning. GPT-6.1 Terra [pricing](https://developers.openai.com/api/docs/models/gpt-6.1-terra): $1/million input and $5/million output, or **$0.009/response; $1.62/month**. History, retries, tests, and visitors add cost.
+## 4. Measured chatbot cost and usage scenario
 
-Budget **$0/month each**, within limits: [Supabase](https://supabase.com/pricing), standard public-repository [Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions), [Render Free](https://render.com/docs/free) (sleeps idle), and [Visual Crossing](https://www.visualcrossing.com/resources/documentation/what-can-i-do-with-the-visual-crossing-weather-free-plan/) (normally four forecast units/day versus my verified 1,000/day). Excludes labor/taxes/domain/subscriptions; prices checked November 17, 2026.
+I selected **Groq Free**, replacing the earlier planned prepaid OpenAI option.
+My 15-question Milestone 5 run recorded **51,982 input and 3,955 output tokens**
+including retries, at **$0 actual recorded cost**. Mean response time was
+19.793 seconds including retry waits. My grades were five correct, three
+partial and seven wrong; no improved score is claimed for later changes.
 
-Before Milestone 5: **$20 prepaid OpenAI credit, auto-reload off**, a $20 [hard limit](https://developers.openai.com/api/docs/guides/spend-limits), and an app cutoff below $20 for in-flight headroom. Controls remain planned; enforcement can lag. Limit requests; at cutoff, pause AI, retain dashboard. Measure costs in Milestone 5. Credit is separate from ChatGPT subscriptions.
+Using [Groq GPT OSS 120B's paid prices](https://console.groq.com/docs/model/openai/gpt-oss-120b)
+checked December 1 ($0.33/million input, $0.71/million output), the same measured
+tokens cost **$0.019962 per evaluation**, averaging **$0.001331/question**.
+My usage log records three real decisions in November 23–29. Extending that
+pace to 30 days, with an explicit assumption of one chatbot question per
+decision, gives about 12.86 questions and **$0.0171/month** at the paid
+counterfactual rate. These were dashboard/SQL decisions, so ongoing chatbot
+frequency and questions per decision remain unmeasured. More questions, tests,
+retries and changed prices increase the estimate. See [evaluation report](eval_m5.md).
+
+Stay on the free plan without adding a payment card. The account screenshot
+confirms Free; direct confirmation of no card is still pending. Project-only
+key and password stay private. Code caps question length, response tokens,
+tool steps and browser-session questions. Free account rate/token limits still
+apply. Other hosting/database/weather costs remain within their existing free
+allowances; domain renewal and labor are separate.
 
 ## 5. Risks and governance
 Wrong advice wastes trips and misleads visitors about safety/deer activity. Show source, forecast/refresh times, and stale/missing-data warnings. Town weather does not establish stand conditions, access rights, regulations, or safety. Publish town-level data only. Protect private spots/schedules/interviews; obtain approval before saving preferences and minimize provider disclosures.

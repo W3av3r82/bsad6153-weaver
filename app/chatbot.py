@@ -1,0 +1,174 @@
+"""Shared bounded Groq conversation function for the app and evaluation runner."""
+import json
+import os
+import re
+from time import monotonic, sleep
+
+from openai import OpenAI, RateLimitError, AuthenticationError, APIStatusError, APIConnectionError
+
+from chat_rules import SYSTEM_PROMPT
+from chat_tools import TOOL_DEFINITIONS, run_tool
+
+MODEL = 'openai/gpt-oss-120b'
+MAX_TOKENS = 1200
+MAX_QUESTION_CHARS = 1000
+MAX_SESSION_QUESTIONS = 20  # 20 user/assistant pairs; new browser sessions have separate counters.
+MAX_STEPS = 8
+MAX_TOOL_CALLS = 8  # includes mandatory freshness check
+MAX_CONTEXT_CHARS = 24000
+FREE_WINDOW_TOKENS = 7600  # headroom under the observed 8,000/minute account limit
+
+
+def pace_requests(messages, recent, wait=sleep, clock=monotonic):
+    # Conservative character estimate, not billed token accounting. Provider usage
+    # remains authoritative. Separate app processes/account activity may still hit 429.
+    estimate = (len(json.dumps(messages))+len(json.dumps(TOOL_DEFINITIONS)))//3+MAX_TOKENS
+    if estimate > FREE_WINDOW_TOKENS:
+        return False
+    while True:
+        now = clock()
+        recent[:] = [(at, tokens) for at, tokens in recent if now-at < 65]
+        if sum(tokens for _, tokens in recent)+estimate <= FREE_WINDOW_TOKENS:
+            return True
+        wait(min(60, max(0.1, 65-(now-recent[0][0]))))
+
+
+
+def ask(question, *, client=None):
+    """One self-contained question. No conversation history, credentials or owner SQL sent."""
+    started = monotonic()
+    trace, usage = [], []
+    status, fresh = 'ok', None
+    recent = []
+
+    def finish(text):
+        # Sources and warning are generated from executed tools, never trusted to model text.
+        sources = []
+        for item in trace:
+            ids = [{k: r[k] for k in ('table', 'run_id', 'location_id', 'day_id', 'weather_id') if k in r}
+                   for r in item['result'].get('records', [])]
+            sources.append(f"{item['tool']}({json.dumps(item['arguments'], sort_keys=True)}) — "
+                           f"{item['result'].get('row_count', 0)} records; IDs: {json.dumps(ids)}"
+                           + ('; failed' if item['result'].get('error') else ''))
+        # If the model still labels a known-fresh status as a warning, use a neutral
+        # heading. Restrict this to freshness language; preserve other warnings.
+        if fresh and not fresh.get('error') and fresh.get('stale') is False and fresh.get('freshness_unknown') is False:
+            text = re.sub(r'(?im)^Warning:\s*(?=(?:the\s+)?(?:weather data freshness|data freshness|forecast data freshness|stored data is (?:current|fresh)|forecast data is (?:current|fresh)))',
+                          'Freshness: ', text)
+        # Normalize this observed malformed label only when every returned rotation
+        # step supports counterclockwise. Do not rewrite arbitrary mixed trends.
+        rotation_steps = []
+        for item in trace:
+            result = item['result']
+            rotation_steps.extend(result.get('wind_rotation_steps', []))
+            for summary in result.get('summaries', []):
+                rotation_steps.extend(summary.get('wind_rotation_steps', []))
+        if rotation_steps and all(step['direction'] == 'counterclockwise' for step in rotation_steps):
+            text = re.sub(r'\bclockwise[-‑–]counter\b', 'counterclockwise', text)
+        warning = ''
+        if trace and (fresh is None or fresh.get('error') or fresh.get('stale', True)):
+            records = fresh.get('records', []) if fresh else []
+            ages = [r['age_hours'] for r in records if r.get('age_hours') is not None]
+            if fresh and not fresh.get('error') and not fresh.get('freshness_unknown', True) and ages:
+                warning = f'Warning: forecast data is stale; the oldest required live refresh is {max(ages):.2f} hours old (12-hour target).\n\n'
+            else:
+                warning = 'Warning: forecast freshness is unknown or incomplete.\n\n'
+            warning += 'Using available stored records; forecasts remain predictions.\n\n'
+        return dict(answer=warning+text+'\n\nSources:\n'+('\n'.join(sources) or 'No database tools ran.'),
+                    status=status, trace=trace, usage=usage, model=MODEL,
+                    input_tokens=sum(u['input_tokens'] for u in usage),
+                    output_tokens=sum(u['output_tokens'] for u in usage),
+                    cost_usd=0.0, cost_basis='Groq Free plan; token usage still measured.',
+                    elapsed_seconds=round(monotonic()-started, 3))
+
+    if not isinstance(question, str) or not question.strip():
+        status = 'input_limit'
+        return finish('Please enter a weather question.')
+    if len(question) > MAX_QUESTION_CHARS:
+        status = 'input_limit'
+        return finish(f'Please shorten your question to {MAX_QUESTION_CHARS} characters or fewer.')
+    if client is None:
+        key = os.environ.get('GROQ_API_KEY', '')
+        if not key:
+            status = 'not_configured'
+            return finish('The chatbot is not connected yet. Please try again later.')
+        client = OpenAI(api_key=key, base_url='https://api.groq.com/openai/v1',
+                        max_retries=0, timeout=45.0)
+
+    def execute(name, arguments):
+        result = run_tool(name, arguments)
+        trace.append(dict(tool=name, arguments=arguments, result=result))
+        return result
+
+    fresh = execute('get_data_freshness', {})
+    if fresh.get('error'):
+        status = 'data_unavailable'
+        return finish('I cannot check the database right now. Please try again later.')
+    # A code-initiated local function call ensures freshness even if the model forgets it.
+    messages = [dict(role='system', content=SYSTEM_PROMPT), dict(role='user', content=question),
+                dict(role='assistant', content=None, tool_calls=[dict(id='freshness_check', type='function',
+                     function=dict(name='get_data_freshness', arguments='{}'))]),
+                dict(role='tool', tool_call_id='freshness_check', content=json.dumps(fresh))]
+    for step in range(MAX_STEPS):
+        if sum(len(json.dumps(m)) for m in messages) > MAX_CONTEXT_CHARS:
+            status = 'context_limit'
+            return finish('This question needs more data than fits in one answer. Please ask about a narrower window.')
+        if not pace_requests(messages, recent):
+            status = 'context_limit'
+            return finish('The requested data is too large for one free-tier request. Please narrow the window or ask about one town at a time.')
+        try:
+            response = client.chat.completions.create(model=MODEL, messages=messages,
+                        tools=TOOL_DEFINITIONS, tool_choice='auto', parallel_tool_calls=False,
+                        max_tokens=MAX_TOKENS, reasoning_effort='low', temperature=0.2)
+        except RateLimitError:
+            status = 'rate_limited'
+            return finish('The free request or token limit was reached. Wait a minute and try again; a daily limit may require waiting until it resets.')
+        except AuthenticationError:
+            status = 'not_configured'
+            return finish('The chatbot connection needs attention. Please check its private configuration.')
+        except APIConnectionError:
+            status = 'provider_unavailable'
+            return finish('The chatbot provider could not be reached. Please try again later.')
+        except APIStatusError as error:
+            status = 'provider_limit' if error.status_code in (402, 403) else 'provider_error'
+            return finish('The provider could not complete this request. Check account access or usage limits and try again later.')
+        except Exception:
+            status = 'provider_error'
+            return finish('The chatbot could not complete this request. Please try again later.')
+        measured = response.usage
+        usage.append(dict(step=step+1, input_tokens=measured.prompt_tokens if measured else 0,
+                          output_tokens=measured.completion_tokens if measured else 0,
+                          usage_reported=measured is not None))
+        recent.append((monotonic(), usage[-1]['input_tokens']+usage[-1]['output_tokens']))
+        choice = response.choices[0]
+        if choice.finish_reason == 'length':
+            status = 'response_limit'
+            return finish('The response reached its length limit. Please ask a narrower question.')
+        message = choice.message
+        if not message.tool_calls:
+            # No weather data => only an explicit clarification/decline is allowed by prompt.
+            # Freshness questions can be answered from freshness alone; semantic checking is evaluated by user.
+            return finish(message.content or 'No answer was returned. Please ask a narrower question.')
+        if len(trace)+len(message.tool_calls) > MAX_TOOL_CALLS:
+            status = 'tool_limit'
+            return finish('This question reached the tool limit. Please split it into smaller questions.')
+        messages.append(dict(role='assistant', content=message.content,
+                             tool_calls=[dict(id=c.id, type='function', function=dict(
+                                 name=c.function.name, arguments=c.function.arguments)) for c in message.tool_calls]))
+        for call in message.tool_calls:
+            try:
+                arguments = json.loads(call.function.arguments)
+            except (ValueError, TypeError):
+                arguments = None
+            result = execute(call.function.name, arguments)
+            if call.function.name == 'get_data_freshness' and not result.get('error'):
+                fresh = result
+            messages.append(dict(role='tool', tool_call_id=call.id, content=json.dumps(result)))
+            if result.get('error'):
+                status = 'tool_error'
+                return finish('I could not retrieve the requested data with valid inputs. Please specify a supported town, date and time window.')
+            if result.get('row_count', 0) == 0:
+                status = 'no_data'
+                return finish('No stored records cover the requested data. I cannot supply that weather answer. Please choose another date or window.')
+    status = 'step_limit'
+    return finish('The chatbot reached its step limit. Please ask a narrower question.')

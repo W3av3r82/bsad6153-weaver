@@ -72,6 +72,28 @@ every command before you approve it, and keep auto-approve off.
 
 ---
 
+## Milestone 5 chatbot — local implementation in progress
+
+The public dashboard is unchanged. A private chatbot section now uses Groq
+`openai/gpt-oss-120b` with four fixed, read-only database tools, source traces,
+a 12-hour stale warning and bounded requests. See [chatbot rules](docs/chatbot_rules.md)
+for enforcement limits, provider setup and local test evidence. This work is not
+yet deployed. The first 15-question evaluation is complete and graded by Joshua;
+see [the evaluation report](docs/eval_m5.md). Prompt and age-warning changes
+after that run still need a live retest.
+
+Keep `GROQ_API_KEY` and a strong, project-only `APP_PASSWORD` in ignored `.env`
+and Render's environment settings. Never commit either value. A missing password
+leaves the public data views available and disables chat. Share the password
+privately with instructors only. No owner database credentials belong in Render.
+Run the same local Streamlit command below to preview; the chat section is beneath
+the public weather results. Each question must include its own date/window.
+
+Offline checks: `.venv/bin/python -B -m unittest discover -s app -p 'test*.py'`.
+The first golden-question evaluation, my own grades, five manual problem-input
+checks and cost report are saved. Live retesting of the latest changes, the
+review log, deployment and Milestone 5 screencast are still to finish.
+
 ## Deploying on Render (Week 4)
 
 The Milestone 4 app is a read-only Streamlit website. It compares Morning,
