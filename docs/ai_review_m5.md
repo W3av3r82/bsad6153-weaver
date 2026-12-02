@@ -84,3 +84,8 @@ half-credit for partial answers, with the scoring methods clearly labeled.
 I approved the early monthly cost scenario: three observed weekly planning
 decisions extrapolated to 30 days, assuming one chatbot question per decision.
 I understand actual chatbot adoption is unmeasured and extra questions/tests add usage.
+
+I repeated the revised local wind comparison after restarting and signing in.
+It reported 15.25-hour-old data, returned the wind comparison without stopping,
+selected Sunrise to noon, and used counter-clockwise direction wording. I
+confirmed it met my expectation. My original 15 evaluation grades are unchanged.

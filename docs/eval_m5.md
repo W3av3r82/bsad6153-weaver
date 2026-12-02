@@ -190,3 +190,17 @@ clockwise label when every returned wind-rotation step supports counterclockwise
 existing counter-clockwise words are preserved. The regression reproduces
 that contradictory sentence. This is a bounded correction, not general
 verification of model prose. No new user grade or full retest score is claimed.
+
+## User acceptance of revised local behavior
+
+After restarting the local preview, Joshua repeated the wind comparison and
+shared the answer. It displayed a **15.25-hour** stale warning, continued with
+forecast wind data, used get_town_comparison with window “Sunrise to noon,”
+and described both shifts as counter-clockwise. Sources listed run 35 and
+10 comparison records. Marquette's reported range was 16.6–20.1 mph and
+Elk City's 11.7–15.2 mph. Joshua confirmed this met his expectation for the
+revised behavior. This is a targeted local acceptance check, not a full
+re-evaluation or a change to any original grade. Four hourly records describe
+08:00–11:00 readings with noon as the exclusive interval endpoint; this check
+does not establish that a separate noon reading was retrieved. The model's
+repeated freshness prose and formatting remain cosmetic limitations.
