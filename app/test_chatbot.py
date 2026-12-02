@@ -60,12 +60,13 @@ class ConversationTests(unittest.TestCase):
     def test_observed_malformed_rotation_label_uses_tool_direction(self):
         client = MagicMock()
         call = N(id='wind', function=N(name='get_town_comparison', arguments='{"hunt_date":"2026-12-06","window":"Sunrise to noon"}'))
-        client.chat.completions.create.side_effect = [response(calls=[call]), response('Wind shifts clockwise-counter.')]
+        client.chat.completions.create.side_effect = [response(calls=[call]), response('Wind shifts clockwise-counter. Marquette turns clockwise (counter-clockwise in bearing terms).')]
         data = dict(row_count=1, records=[dict(weather_id=1)], summaries=[dict(
             wind_rotation_steps=[dict(direction='counterclockwise')])])
         with patch.object(c, 'run_tool', side_effect=[freshness(), data]):
             result = c.ask('Wind direction?', client=client)
         self.assertIn('Wind shifts counterclockwise.', result['answer'])
+        self.assertIn('Marquette turns counterclockwise (counter-clockwise in bearing terms).', result['answer'])
 
     def test_limits_do_not_contact_provider_or_database(self):
         client = MagicMock()

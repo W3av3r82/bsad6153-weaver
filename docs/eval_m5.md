@@ -177,3 +177,16 @@ against every possible semantic error. No new user grade is assigned.
 The unchanged website Morning window is retained; the new chatbot option uses
 hourly readings at/after sunrise and before noon, rounding the first reading up.
 28 app/tool checks and six runner checks pass with these changes.
+
+## User local retest after restarting the preview
+
+The user initially saw the old warning/refusal because the long-running local
+preview had an earlier imported module loaded. The assistant restarted that
+local process. The next screenshot showed the new **15.18-hour** warning and
+actual 08:00–11:00 wind readings for both towns, with no permission stop.
+The screenshot still described Marquette as clockwise and counter-clockwise
+in the same paragraph. The code safeguard was extended to normalize a bare
+clockwise label when every returned wind-rotation step supports counterclockwise;
+existing counter-clockwise words are preserved. The regression reproduces
+that contradictory sentence. This is a bounded correction, not general
+verification of model prose. No new user grade or full retest score is claimed.

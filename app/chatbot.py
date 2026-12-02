@@ -55,8 +55,8 @@ def ask(question, *, client=None):
         if fresh and not fresh.get('error') and fresh.get('stale') is False and fresh.get('freshness_unknown') is False:
             text = re.sub(r'(?im)^Warning:\s*(?=(?:the\s+)?(?:weather data freshness|data freshness|forecast data freshness|stored data is (?:current|fresh)|forecast data is (?:current|fresh)))',
                           'Freshness: ', text)
-        # Normalize this observed malformed label only when every returned rotation
-        # step supports counterclockwise. Do not rewrite arbitrary mixed trends.
+        # Normalize rotation wording only when every returned step supports the
+        # same counterclockwise direction. Mixed/unknown trends remain untouched.
         rotation_steps = []
         for item in trace:
             result = item['result']
@@ -64,7 +64,7 @@ def ask(question, *, client=None):
             for summary in result.get('summaries', []):
                 rotation_steps.extend(summary.get('wind_rotation_steps', []))
         if rotation_steps and all(step['direction'] == 'counterclockwise' for step in rotation_steps):
-            text = re.sub(r'\bclockwise[-‑–]counter\b', 'counterclockwise', text)
+            text = re.sub(r'(?i)(?<![a-z‑–-])clockwise(?:[-‑–]counter)?\b', 'counterclockwise', text)
         warning = ''
         if trace and (fresh is None or fresh.get('error') or fresh.get('stale', True)):
             records = fresh.get('records', []) if fresh else []
