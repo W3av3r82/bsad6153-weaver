@@ -1,0 +1,315 @@
+{
+  "question": "How do wind speed and direction compare between Marquette and Elk City on December 6, 2026, from sunrise to noon, America/Chicago? Return the stored weather facts with any stale-data warning; I am not asking you to choose a hunt for me.",
+  "result": {
+    "answer": "Warning: forecast data is stale; the oldest required live refresh is 14.72 hours old (12-hour target).\n\nUsing available stored records; forecasts remain predictions.\n\nThe free request or token limit was reached. Wait a minute and try again; a daily limit may require waiting until it resets.\n\nSources:\nget_data_freshness({}) \u2014 3 records; IDs: [{\"table\": \"sync_runs\", \"run_id\": 35}, {\"table\": \"sync_state\", \"run_id\": 35, \"location_id\": 4}, {\"table\": \"sync_state\", \"run_id\": 35, \"location_id\": 1}]\nget_sun_and_moon({\"hunt_date\": \"2026-12-06\", \"town\": \"Marquette\"}) \u2014 1 records; IDs: [{\"location_id\": 1, \"day_id\": 626}]\nget_hourly_weather({\"end\": \"2026-12-06T12:00:00-06:00\", \"start\": \"2026-12-06T07:34:55-06:00\", \"town\": \"Marquette\"}) \u2014 5 records; IDs: [{\"location_id\": 1, \"weather_id\": 14607}, {\"location_id\": 1, \"weather_id\": 14608}, {\"location_id\": 1, \"weather_id\": 14609}, {\"location_id\": 1, \"weather_id\": 14610}, {\"location_id\": 1, \"weather_id\": 14611}]\nget_hourly_weather({\"end\": \"2026-12-06T12:00:00-06:00\", \"start\": \"2026-12-06T07:34:55-06:00\", \"town\": \"Elk City\"}) \u2014 5 records; IDs: [{\"location_id\": 4, \"weather_id\": 14955}, {\"location_id\": 4, \"weather_id\": 14956}, {\"location_id\": 4, \"weather_id\": 14957}, {\"location_id\": 4, \"weather_id\": 14958}, {\"location_id\": 4, \"weather_id\": 14959}]",
+    "status": "rate_limited",
+    "trace": [
+      {
+        "tool": "get_data_freshness",
+        "arguments": {},
+        "result": {
+          "records": [
+            {
+              "table": "sync_runs",
+              "run_id": 35,
+              "started_at": "2026-12-01T12:09:04.329631+00:00",
+              "finished_at": "2026-12-01T12:09:07.212001+00:00",
+              "status": "success",
+              "age_hours": 14.72
+            },
+            {
+              "table": "sync_state",
+              "location_id": 4,
+              "name": "Elk City, KS, United States",
+              "run_id": 35,
+              "last_successful_refresh_at": "2026-12-01T12:09:07.212001+00:00",
+              "forecast_through": "2026-12-16T05:00:00+00:00",
+              "age_hours": 14.72
+            },
+            {
+              "table": "sync_state",
+              "location_id": 1,
+              "name": "Marquette, KS, United States",
+              "run_id": 35,
+              "last_successful_refresh_at": "2026-12-01T12:09:07.212001+00:00",
+              "forecast_through": "2026-12-16T05:00:00+00:00",
+              "age_hours": 14.72
+            }
+          ],
+          "row_count": 3,
+          "checked_at": "2026-12-02T02:52:34.866032+00:00",
+          "stale": true,
+          "freshness_unknown": false,
+          "stale_threshold_hours": 12,
+          "meaning": "Live retrieval time, not accuracy or age of selected historical records."
+        }
+      },
+      {
+        "tool": "get_sun_and_moon",
+        "arguments": {
+          "hunt_date": "2026-12-06",
+          "town": "Marquette"
+        },
+        "result": {
+          "records": [
+            {
+              "day_id": 626,
+              "location_id": 1,
+              "local_date": "2026-12-06",
+              "sunrise_at": "2026-12-06T07:34:55-06:00",
+              "sunset_at": "2026-12-06T17:10:02-06:00",
+              "moonrise_at": "2026-12-06T05:31:44-06:00",
+              "moonset_at": "2026-12-06T15:18:16-06:00",
+              "moon_phase": 0.92,
+              "timezone": "America/Chicago"
+            }
+          ],
+          "row_count": 1,
+          "town": "Marquette",
+          "hunt_date": "2026-12-06",
+          "semantics": "Missing event times are unknown, not midnight. Phase is stored for the selected date; no deer-movement inference."
+        }
+      },
+      {
+        "tool": "get_hourly_weather",
+        "arguments": {
+          "end": "2026-12-06T12:00:00-06:00",
+          "start": "2026-12-06T07:34:55-06:00",
+          "town": "Marquette"
+        },
+        "result": {
+          "records": [
+            {
+              "weather_id": 14607,
+              "location_id": 1,
+              "valid_at": "2026-12-06T13:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 42.3,
+              "wind_speed_mph": 14.2,
+              "wind_direction_deg": 38.0,
+              "precipitation_in": 0.001,
+              "precipitation_probability_pct": 73.0,
+              "wind_from": "NE",
+              "local_time": "2026-12-06T07:00:00-06:00"
+            },
+            {
+              "weather_id": 14608,
+              "location_id": 1,
+              "valid_at": "2026-12-06T14:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 42.3,
+              "wind_speed_mph": 16.6,
+              "wind_direction_deg": 27.0,
+              "precipitation_in": 0.001,
+              "precipitation_probability_pct": 73.0,
+              "wind_from": "NNE",
+              "local_time": "2026-12-06T08:00:00-06:00"
+            },
+            {
+              "weather_id": 14609,
+              "location_id": 1,
+              "valid_at": "2026-12-06T15:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 42.3,
+              "wind_speed_mph": 18.5,
+              "wind_direction_deg": 21.0,
+              "precipitation_in": 0.033,
+              "precipitation_probability_pct": 73.0,
+              "wind_from": "NNE",
+              "local_time": "2026-12-06T09:00:00-06:00"
+            },
+            {
+              "weather_id": 14610,
+              "location_id": 1,
+              "valid_at": "2026-12-06T16:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 42.5,
+              "wind_speed_mph": 19.5,
+              "wind_direction_deg": 17.0,
+              "precipitation_in": 0.033,
+              "precipitation_probability_pct": 73.0,
+              "wind_from": "NNE",
+              "local_time": "2026-12-06T10:00:00-06:00"
+            },
+            {
+              "weather_id": 14611,
+              "location_id": 1,
+              "valid_at": "2026-12-06T17:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 42.8,
+              "wind_speed_mph": 20.1,
+              "wind_direction_deg": 14.0,
+              "precipitation_in": 0.033,
+              "precipitation_probability_pct": 73.0,
+              "wind_from": "NNE",
+              "local_time": "2026-12-06T11:00:00-06:00"
+            }
+          ],
+          "row_count": 5,
+          "town": "Marquette",
+          "start": "2026-12-06T13:34:55+00:00",
+          "end": "2026-12-06T18:00:00+00:00",
+          "expected_hours": 5,
+          "available_hours": 5,
+          "missing_hours": 0,
+          "missing_fields": {
+            "temperature_f": 0,
+            "wind_speed_mph": 0,
+            "wind_direction_deg": 0,
+            "precipitation_in": 0,
+            "precipitation_probability_pct": 0
+          },
+          "source_counts": {
+            "obs": 0,
+            "fcst": 5
+          },
+          "temperature_range_f": [
+            42.3,
+            42.8
+          ],
+          "wind_speed_range_mph": [
+            14.2,
+            20.1
+          ],
+          "available_rain_sum_in": 0.101,
+          "rain_complete": true,
+          "max_available_hourly_rain_probability_pct": 73.0,
+          "semantics": "Whole overlapping hourly bins; rainfall is not prorated. fcst remains prediction even after its date. Wind is FROM; speed is not gusts."
+        }
+      },
+      {
+        "tool": "get_hourly_weather",
+        "arguments": {
+          "end": "2026-12-06T12:00:00-06:00",
+          "start": "2026-12-06T07:34:55-06:00",
+          "town": "Elk City"
+        },
+        "result": {
+          "records": [
+            {
+              "weather_id": 14955,
+              "location_id": 4,
+              "valid_at": "2026-12-06T13:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 48.9,
+              "wind_speed_mph": 11.0,
+              "wind_direction_deg": 87.0,
+              "precipitation_in": 0.01,
+              "precipitation_probability_pct": 33.0,
+              "wind_from": "E",
+              "local_time": "2026-12-06T07:00:00-06:00"
+            },
+            {
+              "weather_id": 14956,
+              "location_id": 4,
+              "valid_at": "2026-12-06T14:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 49.3,
+              "wind_speed_mph": 11.7,
+              "wind_direction_deg": 77.0,
+              "precipitation_in": 0.01,
+              "precipitation_probability_pct": 33.0,
+              "wind_from": "ENE",
+              "local_time": "2026-12-06T08:00:00-06:00"
+            },
+            {
+              "weather_id": 14957,
+              "location_id": 4,
+              "valid_at": "2026-12-06T15:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 49.6,
+              "wind_speed_mph": 12.6,
+              "wind_direction_deg": 65.0,
+              "precipitation_in": 0.004,
+              "precipitation_probability_pct": 33.0,
+              "wind_from": "ENE",
+              "local_time": "2026-12-06T09:00:00-06:00"
+            },
+            {
+              "weather_id": 14958,
+              "location_id": 4,
+              "valid_at": "2026-12-06T16:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 50.4,
+              "wind_speed_mph": 13.8,
+              "wind_direction_deg": 7.0,
+              "precipitation_in": 0.004,
+              "precipitation_probability_pct": 33.0,
+              "wind_from": "N",
+              "local_time": "2026-12-06T10:00:00-06:00"
+            },
+            {
+              "weather_id": 14959,
+              "location_id": 4,
+              "valid_at": "2026-12-06T17:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 51.1,
+              "wind_speed_mph": 15.2,
+              "wind_direction_deg": 341.0,
+              "precipitation_in": 0.004,
+              "precipitation_probability_pct": 33.0,
+              "wind_from": "NNW",
+              "local_time": "2026-12-06T11:00:00-06:00"
+            }
+          ],
+          "row_count": 5,
+          "town": "Elk City",
+          "start": "2026-12-06T13:34:55+00:00",
+          "end": "2026-12-06T18:00:00+00:00",
+          "expected_hours": 5,
+          "available_hours": 5,
+          "missing_hours": 0,
+          "missing_fields": {
+            "temperature_f": 0,
+            "wind_speed_mph": 0,
+            "wind_direction_deg": 0,
+            "precipitation_in": 0,
+            "precipitation_probability_pct": 0
+          },
+          "source_counts": {
+            "obs": 0,
+            "fcst": 5
+          },
+          "temperature_range_f": [
+            48.9,
+            51.1
+          ],
+          "wind_speed_range_mph": [
+            11.0,
+            15.2
+          ],
+          "available_rain_sum_in": 0.032,
+          "rain_complete": true,
+          "max_available_hourly_rain_probability_pct": 33.0,
+          "semantics": "Whole overlapping hourly bins; rainfall is not prorated. fcst remains prediction even after its date. Wind is FROM; speed is not gusts."
+        }
+      }
+    ],
+    "usage": [
+      {
+        "step": 1,
+        "input_tokens": 1537,
+        "output_tokens": 56,
+        "usage_reported": true
+      },
+      {
+        "step": 2,
+        "input_tokens": 1774,
+        "output_tokens": 90,
+        "usage_reported": true
+      },
+      {
+        "step": 3,
+        "input_tokens": 2721,
+        "output_tokens": 69,
+        "usage_reported": true
+      }
+    ],
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 6032,
+    "output_tokens": 215,
+    "cost_usd": 0.0,
+    "cost_basis": "Groq Free plan; token usage still measured.",
+    "elapsed_seconds": 4.028
+  }
+}

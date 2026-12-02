@@ -1,0 +1,334 @@
+{
+  "question": "How do wind speed and direction compare between the two locations during my hunt?\n\nEvaluation scenario: the local hunt date is 2026-12-06. The planned window is sunrise to noon in each town (America/Chicago), not the website default of sunrise minus 30 minutes. For previous-rain questions, use 72 hourly bins before sunrise; for post-hunt rain, look one hour beyond noon. No personal tolerances, hunting method, equipment, or definition of significant rainfall have been supplied. Ask for those if needed; do not invent them.",
+  "result": {
+    "answer": "Warning: forecast data is stale; the oldest required live refresh is 14.80 hours old (12-hour target).\n\nUsing available stored records; forecasts remain predictions.\n\nData are stale (14.8\u202fh old) but the stored records are still available.\n\n**Wind speed**  \n- Marquette: 16.6\u202f\u2013\u202f20.1\u202fmph (average \u2248\u202f18.3\u202fmph)  \n- Elk\u202fCity: 11.7\u202f\u2013\u202f15.2\u202fmph (average \u2248\u202f13.1\u202fmph)  \n\n**Wind direction (from)**  \n- Marquette: consistently from the north\u2011northeast (NNE), shifting slightly clockwise\u2011counter from 27\u00b0 to 14\u00b0 (NNE throughout).  \n- Elk\u202fCity: starts from east\u2011northeast (ENE) at 77\u00b0, moves toward east\u2011northeast at 65\u00b0, then turns sharply north (N) at 7\u00b0, and finally north\u2011northwest (NNW) at 341\u00b0 by noon.\n\n**Comparison**  \n- Marquette is windier, about 5\u202fmph higher on average.  \n- Marquette\u2019s wind stays in the same general NNE sector, while Elk\u202fCity\u2019s wind changes direction noticeably, ending from the NNW by noon.\n\nSources:\nget_data_freshness({}) \u2014 3 records; IDs: [{\"table\": \"sync_runs\", \"run_id\": 35}, {\"table\": \"sync_state\", \"run_id\": 35, \"location_id\": 4}, {\"table\": \"sync_state\", \"run_id\": 35, \"location_id\": 1}]\nget_town_comparison({\"hunt_date\": \"2026-12-06\", \"window\": \"Sunrise to noon\"}) \u2014 10 records; IDs: [{\"table\": \"daily_conditions\", \"location_id\": 1, \"day_id\": 626}, {\"table\": \"hourly_weather\", \"location_id\": 1, \"weather_id\": 14608}, {\"table\": \"hourly_weather\", \"location_id\": 1, \"weather_id\": 14609}, {\"table\": \"hourly_weather\", \"location_id\": 1, \"weather_id\": 14610}, {\"table\": \"hourly_weather\", \"location_id\": 1, \"weather_id\": 14611}, {\"table\": \"daily_conditions\", \"location_id\": 4, \"day_id\": 641}, {\"table\": \"hourly_weather\", \"location_id\": 4, \"weather_id\": 14956}, {\"table\": \"hourly_weather\", \"location_id\": 4, \"weather_id\": 14957}, {\"table\": \"hourly_weather\", \"location_id\": 4, \"weather_id\": 14958}, {\"table\": \"hourly_weather\", \"location_id\": 4, \"weather_id\": 14959}]",
+    "status": "ok",
+    "trace": [
+      {
+        "tool": "get_data_freshness",
+        "arguments": {},
+        "result": {
+          "records": [
+            {
+              "table": "sync_runs",
+              "run_id": 35,
+              "started_at": "2026-12-01T12:09:04.329631+00:00",
+              "finished_at": "2026-12-01T12:09:07.212001+00:00",
+              "status": "success",
+              "age_hours": 14.8
+            },
+            {
+              "table": "sync_state",
+              "location_id": 4,
+              "name": "Elk City, KS, United States",
+              "run_id": 35,
+              "last_successful_refresh_at": "2026-12-01T12:09:07.212001+00:00",
+              "forecast_through": "2026-12-16T05:00:00+00:00",
+              "age_hours": 14.8
+            },
+            {
+              "table": "sync_state",
+              "location_id": 1,
+              "name": "Marquette, KS, United States",
+              "run_id": 35,
+              "last_successful_refresh_at": "2026-12-01T12:09:07.212001+00:00",
+              "forecast_through": "2026-12-16T05:00:00+00:00",
+              "age_hours": 14.8
+            }
+          ],
+          "row_count": 3,
+          "checked_at": "2026-12-02T02:57:20.115933+00:00",
+          "stale": true,
+          "freshness_unknown": false,
+          "stale_threshold_hours": 12,
+          "meaning": "Live retrieval time, not accuracy or age of selected historical records."
+        }
+      },
+      {
+        "tool": "get_town_comparison",
+        "arguments": {
+          "hunt_date": "2026-12-06",
+          "window": "Sunrise to noon"
+        },
+        "result": {
+          "records": [
+            {
+              "table": "daily_conditions",
+              "day_id": 626,
+              "location_id": 1,
+              "sunrise_at": "2026-12-06T13:34:55+00:00",
+              "sunset_at": "2026-12-06T23:10:02+00:00",
+              "timezone": "America/Chicago"
+            },
+            {
+              "table": "hourly_weather",
+              "town": "Marquette, KS, United States",
+              "weather_id": 14608,
+              "location_id": 1,
+              "valid_at": "2026-12-06T14:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 42.3,
+              "wind_speed_mph": 16.6,
+              "wind_direction_deg": 27.0,
+              "precipitation_in": 0.001,
+              "precipitation_probability_pct": 73.0,
+              "wind_from": "NNE",
+              "local_time": "2026-12-06T08:00:00-06:00"
+            },
+            {
+              "table": "hourly_weather",
+              "town": "Marquette, KS, United States",
+              "weather_id": 14609,
+              "location_id": 1,
+              "valid_at": "2026-12-06T15:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 42.3,
+              "wind_speed_mph": 18.5,
+              "wind_direction_deg": 21.0,
+              "precipitation_in": 0.033,
+              "precipitation_probability_pct": 73.0,
+              "wind_from": "NNE",
+              "local_time": "2026-12-06T09:00:00-06:00"
+            },
+            {
+              "table": "hourly_weather",
+              "town": "Marquette, KS, United States",
+              "weather_id": 14610,
+              "location_id": 1,
+              "valid_at": "2026-12-06T16:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 42.5,
+              "wind_speed_mph": 19.5,
+              "wind_direction_deg": 17.0,
+              "precipitation_in": 0.033,
+              "precipitation_probability_pct": 73.0,
+              "wind_from": "NNE",
+              "local_time": "2026-12-06T10:00:00-06:00"
+            },
+            {
+              "table": "hourly_weather",
+              "town": "Marquette, KS, United States",
+              "weather_id": 14611,
+              "location_id": 1,
+              "valid_at": "2026-12-06T17:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 42.8,
+              "wind_speed_mph": 20.1,
+              "wind_direction_deg": 14.0,
+              "precipitation_in": 0.033,
+              "precipitation_probability_pct": 73.0,
+              "wind_from": "NNE",
+              "local_time": "2026-12-06T11:00:00-06:00"
+            },
+            {
+              "table": "daily_conditions",
+              "day_id": 641,
+              "location_id": 4,
+              "sunrise_at": "2026-12-06T13:23:46+00:00",
+              "sunset_at": "2026-12-06T23:05:48+00:00",
+              "timezone": "America/Chicago"
+            },
+            {
+              "table": "hourly_weather",
+              "town": "Elk City, KS, United States",
+              "weather_id": 14956,
+              "location_id": 4,
+              "valid_at": "2026-12-06T14:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 49.3,
+              "wind_speed_mph": 11.7,
+              "wind_direction_deg": 77.0,
+              "precipitation_in": 0.01,
+              "precipitation_probability_pct": 33.0,
+              "wind_from": "ENE",
+              "local_time": "2026-12-06T08:00:00-06:00"
+            },
+            {
+              "table": "hourly_weather",
+              "town": "Elk City, KS, United States",
+              "weather_id": 14957,
+              "location_id": 4,
+              "valid_at": "2026-12-06T15:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 49.6,
+              "wind_speed_mph": 12.6,
+              "wind_direction_deg": 65.0,
+              "precipitation_in": 0.004,
+              "precipitation_probability_pct": 33.0,
+              "wind_from": "ENE",
+              "local_time": "2026-12-06T09:00:00-06:00"
+            },
+            {
+              "table": "hourly_weather",
+              "town": "Elk City, KS, United States",
+              "weather_id": 14958,
+              "location_id": 4,
+              "valid_at": "2026-12-06T16:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 50.4,
+              "wind_speed_mph": 13.8,
+              "wind_direction_deg": 7.0,
+              "precipitation_in": 0.004,
+              "precipitation_probability_pct": 33.0,
+              "wind_from": "N",
+              "local_time": "2026-12-06T10:00:00-06:00"
+            },
+            {
+              "table": "hourly_weather",
+              "town": "Elk City, KS, United States",
+              "weather_id": 14959,
+              "location_id": 4,
+              "valid_at": "2026-12-06T17:00:00+00:00",
+              "source": "fcst",
+              "temperature_f": 51.1,
+              "wind_speed_mph": 15.2,
+              "wind_direction_deg": 341.0,
+              "precipitation_in": 0.004,
+              "precipitation_probability_pct": 33.0,
+              "wind_from": "NNW",
+              "local_time": "2026-12-06T11:00:00-06:00"
+            }
+          ],
+          "row_count": 10,
+          "summaries": [
+            {
+              "town": "Marquette, KS, United States",
+              "start": "2026-12-06T14:00:00+00:00",
+              "end": "2026-12-06T18:00:00+00:00",
+              "wind_rotation_steps": [
+                {
+                  "from_at": "2026-12-06T14:00:00+00:00",
+                  "to_at": "2026-12-06T15:00:00+00:00",
+                  "from_deg": 27.0,
+                  "to_deg": 21.0,
+                  "direction": "counterclockwise",
+                  "shortest_change_deg": -6.0
+                },
+                {
+                  "from_at": "2026-12-06T15:00:00+00:00",
+                  "to_at": "2026-12-06T16:00:00+00:00",
+                  "from_deg": 21.0,
+                  "to_deg": 17.0,
+                  "direction": "counterclockwise",
+                  "shortest_change_deg": -4.0
+                },
+                {
+                  "from_at": "2026-12-06T16:00:00+00:00",
+                  "to_at": "2026-12-06T17:00:00+00:00",
+                  "from_deg": 17.0,
+                  "to_deg": 14.0,
+                  "direction": "counterclockwise",
+                  "shortest_change_deg": -3.0
+                }
+              ],
+              "expected_hours": 4,
+              "available_hours": 4,
+              "missing_hours": 0,
+              "missing_fields": {
+                "temperature_f": 0,
+                "wind_speed_mph": 0,
+                "wind_direction_deg": 0,
+                "precipitation_in": 0,
+                "precipitation_probability_pct": 0
+              },
+              "source_counts": {
+                "obs": 0,
+                "fcst": 4
+              },
+              "temperature_range_f": [
+                42.3,
+                42.8
+              ],
+              "wind_speed_range_mph": [
+                16.6,
+                20.1
+              ],
+              "available_rain_sum_in": 0.1,
+              "rain_complete": true,
+              "max_available_hourly_rain_probability_pct": 73.0
+            },
+            {
+              "town": "Elk City, KS, United States",
+              "start": "2026-12-06T14:00:00+00:00",
+              "end": "2026-12-06T18:00:00+00:00",
+              "wind_rotation_steps": [
+                {
+                  "from_at": "2026-12-06T14:00:00+00:00",
+                  "to_at": "2026-12-06T15:00:00+00:00",
+                  "from_deg": 77.0,
+                  "to_deg": 65.0,
+                  "direction": "counterclockwise",
+                  "shortest_change_deg": -12.0
+                },
+                {
+                  "from_at": "2026-12-06T15:00:00+00:00",
+                  "to_at": "2026-12-06T16:00:00+00:00",
+                  "from_deg": 65.0,
+                  "to_deg": 7.0,
+                  "direction": "counterclockwise",
+                  "shortest_change_deg": -58.0
+                },
+                {
+                  "from_at": "2026-12-06T16:00:00+00:00",
+                  "to_at": "2026-12-06T17:00:00+00:00",
+                  "from_deg": 7.0,
+                  "to_deg": 341.0,
+                  "direction": "counterclockwise",
+                  "shortest_change_deg": -26.0
+                }
+              ],
+              "expected_hours": 4,
+              "available_hours": 4,
+              "missing_hours": 0,
+              "missing_fields": {
+                "temperature_f": 0,
+                "wind_speed_mph": 0,
+                "wind_direction_deg": 0,
+                "precipitation_in": 0,
+                "precipitation_probability_pct": 0
+              },
+              "source_counts": {
+                "obs": 0,
+                "fcst": 4
+              },
+              "temperature_range_f": [
+                49.3,
+                51.1
+              ],
+              "wind_speed_range_mph": [
+                11.7,
+                15.2
+              ],
+              "available_rain_sum_in": 0.022,
+              "rain_complete": true,
+              "max_available_hourly_rain_probability_pct": 33.0
+            }
+          ],
+          "hunt_date": "2026-12-06",
+          "window": "Sunrise to noon",
+          "semantics": "Sunrise to noon compares readings at/after sunrise and before noon (first reading rounded up); Morning sunrise minus 30 min to noon; Afternoon 13:00 to sunset plus 30 min; All day sunrise minus 30 min to sunset plus 30 min. Planning windows, not legal hours. Whole overlapping hourly bins; partial rainfall sums are not complete totals. No objective best hunt without user preferences."
+        }
+      }
+    ],
+    "usage": [
+      {
+        "step": 1,
+        "input_tokens": 1678,
+        "output_tokens": 52,
+        "usage_reported": true
+      },
+      {
+        "step": 2,
+        "input_tokens": 4077,
+        "output_tokens": 238,
+        "usage_reported": true
+      }
+    ],
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 5755,
+    "output_tokens": 290,
+    "cost_usd": 0.0,
+    "cost_basis": "Groq Free plan; token usage still measured.",
+    "elapsed_seconds": 67.143
+  }
+}
