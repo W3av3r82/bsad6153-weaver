@@ -15,3 +15,11 @@ services:
         value: "3.12.4"
       - key: APP_DATABASE_URL
         sync: false
+
+      # Milestone 5/6 private features; enter values only in Render.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: AGENT_DATABASE_URL
+        sync: false

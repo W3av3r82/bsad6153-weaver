@@ -127,6 +127,7 @@ class SignInTests(unittest.TestCase):
         catalog = dict(first_day=None, last_day=None, finished_at=None)
         with patch.dict(os.environ, {'APP_PASSWORD': 'test-only-password', 'GROQ_API_KEY': 'fake-test-key'}), \
              patch.object(read_model, 'load_catalog', return_value=catalog), \
+             patch('agent_ui.list_proposals', return_value=[]), \
              patch('chat_ui.ask', return_value=dict(answer='Test', trace=[], usage=[], status='ok', model=c.MODEL,
                 input_tokens=0, output_tokens=0, cost_usd=0, cost_basis='test', elapsed_seconds=0)) as ask:
             page = self.page().run()

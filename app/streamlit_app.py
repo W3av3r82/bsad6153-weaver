@@ -341,6 +341,8 @@ def main():
 main()
 from chat_ui import render_chat
 render_chat()
+from agent_ui import render_agent
+render_agent()
 with st.expander('About this student project', expanded=False):
     st.write('A Newman University BSAD 6153 project using town-level weather and astronomy. '
              'Freshness is checked hourly; forecasts are requested after 10 hours. Delays and failures can '
