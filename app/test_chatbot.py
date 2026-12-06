@@ -1,5 +1,6 @@
 """Provider and authentication behavior tested offline with synthetic results."""
 import os
+import json
 import unittest
 from types import SimpleNamespace as N
 from unittest.mock import MagicMock, patch
@@ -21,6 +22,17 @@ def freshness():
 
 
 class ConversationTests(unittest.TestCase):
+    def test_compact_context_preserves_values_ids_nulls_and_original_trace(self):
+        records=[dict(weather_id=i,temperature_f=None if i==0 else 40+i,
+                      source='fcst',town='Marquette') for i in range(6)]
+        original=dict(row_count=6,records=records,missing_hours=1)
+        packed=json.loads(c.tool_context(original))
+        rebuilt=[dict(zip(packed['record_columns'],r)) for r in packed['records']]
+        self.assertEqual(rebuilt,records)
+        self.assertEqual(original['records'],records)
+        self.assertIsNone(rebuilt[0]['temperature_f'])
+        self.assertEqual(packed['missing_hours'],1)
+
     def test_partial_town_lookup_requests_completion_before_final_answer(self):
         client = MagicMock()
         single = N(id='single',function=N(name='get_hourly_weather',arguments='{"town":"Marquette"}'))

@@ -220,3 +220,10 @@ prose as correct. Updated instructions require unsupported gust/stand and
 hunting-success requests to explain limitations and offer supported town
 weather alternatives. Original grades and answers are preserved; targeted
 retests have separate files and require Joshua's grades.
+
+
+Larger results are sent to the model as record_columns plus aligned row arrays
+to avoid repeating field names. No record IDs, values or nulls are discarded;
+absent optional fields are represented as null. The full object records remain
+in Sources and Trace. The same context/token guards still apply. This fixes
+a request-size failure observed in the first inclusive-noon retest.

@@ -19,6 +19,17 @@ MAX_CONTEXT_CHARS = 24000
 FREE_WINDOW_TOKENS = 7600  # headroom under the observed 8,000/minute account limit
 
 
+def tool_context(result):
+    """Preserve values in a compact table; the full object trace stays unchanged."""
+    compact = dict(result)
+    records = result.get('records', [])
+    if len(records) >= 4:
+        columns = list(dict.fromkeys(key for row in records for key in row))
+        compact['record_columns'] = columns
+        compact['records'] = [[row.get(key) for key in columns] for row in records]
+    return json.dumps(compact, separators=(',', ':'), ensure_ascii=False)
+
+
 def pace_requests(messages, recent, wait=sleep, clock=monotonic):
     # Conservative character estimate, not billed token accounting. Provider usage
     # remains authoritative. Separate app processes/account activity may still hit 429.
@@ -125,7 +136,7 @@ def ask(question, *, client=None):
     messages = [dict(role='system', content=SYSTEM_PROMPT), dict(role='user', content=question),
                 dict(role='assistant', content=None, tool_calls=[dict(id='freshness_check', type='function',
                      function=dict(name='get_data_freshness', arguments='{}'))]),
-                dict(role='tool', tool_call_id='freshness_check', content=json.dumps(fresh))]
+                dict(role='tool', tool_call_id='freshness_check', content=tool_context(fresh))]
     for step in range(MAX_STEPS):
         if sum(len(json.dumps(m)) for m in messages) > MAX_CONTEXT_CHARS:
             status = 'context_limit'
@@ -193,7 +204,7 @@ def ask(question, *, client=None):
             result = execute(call.function.name, arguments)
             if call.function.name == 'get_data_freshness' and not result.get('error'):
                 fresh = result
-            messages.append(dict(role='tool', tool_call_id=call.id, content=json.dumps(result)))
+            messages.append(dict(role='tool', tool_call_id=call.id, content=tool_context(result)))
             if result.get('error'):
                 status = 'tool_error'
                 return finish('I could not retrieve the requested data with valid inputs. Please specify a supported town, date and time window.')
