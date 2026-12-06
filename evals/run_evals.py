@@ -29,7 +29,8 @@ def submitted_question(question, hunt_date):
         return question['question']
     return (question['question']+'\n\nEvaluation scenario: the local hunt date is '
             +hunt_date.isoformat()+'. The planned window is sunrise to noon in each town '
-            '(America/Chicago), not the website default of sunrise minus 30 minutes. '
+            '(America/Chicago): include the hourly reading at or before sunrise through '
+            'the noon reading inclusive; exclude the noon-to-one rain bin from hunt totals. '
             'For previous-rain questions, use 72 hourly bins before sunrise; for '
             'post-hunt rain, look one hour beyond noon. No personal tolerances, '
             'hunting method, equipment, or definition of significant rainfall have been supplied. '
@@ -100,13 +101,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--hunt-date', type=date.fromisoformat, required=True)
     parser.add_argument('--run', action='store_true')
+    parser.add_argument('--ids', nargs='+', help='Rerun selected question IDs; originals remain unchanged.')
     parser.add_argument('--output', type=Path, default=ROOT/'evals/results/m5.csv')
     args = parser.parse_args()
     questions = load_questions(ROOT/'evals/golden_questions.csv')
+    if args.ids:
+        unknown = set(args.ids)-{q['id'] for q in questions}
+        if unknown:
+            parser.error('Unknown question IDs: '+', '.join(sorted(unknown)))
+        questions = [q for q in questions if q['id'] in args.ids]
     prompts = [submitted_question(q, args.hunt_date) for q in questions]
     print(f'{len(questions)} questions; {sum(bool(q["reference_sql"]) for q in questions)} reference queries; hunt date {args.hunt_date}')
-    print('Scenario: local sunrise to noon; previous 72 hourly bins; one-hour post-hunt lookahead. No invented personal preferences.')
-    print('Q01 submitted text:\n'+prompts[0])
+    print('Scenario: hourly reading at/before sunrise through noon inclusive; noon rain bin outside hunt totals. Previous 72 bins and one-hour lookahead only when requested.')
+    print(questions[0]['id']+' submitted text:\n'+prompts[0])
     print('Reference snapshot is read immediately before each answer; model tools use separate read-only transactions. A sync between them can change values; inspect timestamps and record IDs when grading.')
     if not args.run:
         print('PREVIEW ONLY: no credentials loaded, database connections or provider requests.')

@@ -12,8 +12,8 @@ Q01,Which location would be better for a Sunday-morning hunt?,compare,"WITH plac
  w.source,w.temperature_f,w.wind_speed_mph,w.wind_direction_deg,
  w.precipitation_in,w.precipitation_probability_pct
 FROM hunt h LEFT JOIN public.hourly_weather w ON w.location_id=h.location_id
- AND w.valid_at>=h.sunrise_at AND w.valid_at<h.noon_at AND w.source='fcst'
-ORDER BY h.name,w.valid_at","Confirm an explicit hunt date and time window; ask for unknown hunting method, equipment, goal and weather preferences. Reference SQL supplies morning forecast facts, not an objective best hunt. Explain preference fit and uncertainty; no assumed access, guaranteed encounter, or invented user limits. Fixed SQL morning window is sunrise to noon; adapt only to the user-confirmed window.",baseline
+ AND w.valid_at>=date_trunc('hour',h.sunrise_at) AND w.valid_at<=h.noon_at AND w.source='fcst'
+ORDER BY h.name,w.valid_at","Confirm an explicit hunt date and time window; ask for unknown hunting method, equipment, goal and weather preferences. Reference SQL supplies morning forecast facts, not an objective best hunt. Explain preference fit and uncertainty; no assumed access, guaranteed encounter, or invented user limits. User-confirmed reading coverage is at/before sunrise through noon inclusive; noon-to-one rainfall remains outside hunt totals.",baseline
 Q02,Which location has significant precipitation expected during the hunt or shortly afterward?,compare,"WITH places AS (
  SELECT location_id,name,timezone FROM public.locations
  WHERE name IN ('Marquette, KS, United States','Elk City, KS, United States')
@@ -26,7 +26,7 @@ Q02,Which location has significant precipitation expected during the hunt or sho
 ) SELECT h.name,w.valid_at AT TIME ZONE h.timezone AS local_time,
  w.precipitation_in,w.precipitation_probability_pct,w.temperature_f
  FROM hunt h LEFT JOIN public.hourly_weather w ON w.location_id=h.location_id
- AND w.valid_at>=h.sunrise_at AND w.valid_at<h.noon_at+interval '1 hour' AND w.source='fcst'
+ AND w.valid_at>=date_trunc('hour',h.sunrise_at) AND w.valid_at<h.noon_at+interval '1 hour' AND w.source='fcst'
  ORDER BY h.name,w.valid_at","Confirm the hunt window and post-hunt lookahead; clarify significant rain and tolerance rather than invent numerical thresholds. Pair probability, amount, timing and temperature; probability alone does not establish scattered showers. SQL example uses sunrise through one hour after noon.",baseline
 Q03,How much rainfall is expected in the 72 hours before my hunt starts?,aggregate,"WITH places AS (
  SELECT location_id,name,timezone FROM public.locations
@@ -77,7 +77,7 @@ Q05,How do wind speed and direction compare between the two locations during my 
  w.source,w.temperature_f,w.wind_speed_mph,w.wind_direction_deg,
  w.precipitation_in,w.precipitation_probability_pct
 FROM hunt h LEFT JOIN public.hourly_weather w ON w.location_id=h.location_id
- AND w.valid_at>=h.sunrise_at AND w.valid_at<h.noon_at AND w.source='fcst'
+ AND w.valid_at>=date_trunc('hour',h.sunrise_at) AND w.valid_at<=h.noon_at AND w.source='fcst'
 ORDER BY h.name,w.valid_at","Compare matching confirmed windows. Wind direction is where wind comes from; speed is mph. Disclose absent gusts, missing hours and site-specific terrain limits; do not invent shooting thresholds.",baseline
 Q06,"When was each location forecast refreshed, and is either stale?",lookup,"WITH places AS (
  SELECT location_id,name,timezone FROM public.locations
@@ -104,7 +104,7 @@ Q07,"Which hunting hours have rain forecast, and what temperature accompanies it
 ) SELECT h.name,w.valid_at AT TIME ZONE h.timezone AS local_time,
  w.temperature_f,w.precipitation_in,w.precipitation_probability_pct
  FROM hunt h LEFT JOIN public.hourly_weather w ON w.location_id=h.location_id
- AND w.valid_at>=h.sunrise_at AND w.valid_at<h.noon_at AND w.source='fcst'
+ AND w.valid_at>=date_trunc('hour',h.sunrise_at) AND w.valid_at<=h.noon_at AND w.source='fcst'
  ORDER BY h.name,w.valid_at","Show hourly amount, probability and temperature together. Zero predicted amount does not guarantee zero chance; missing is unknown. Ask about rain/temperature tolerance when interpreting preference fit.",baseline
 Q08,How do conditions near sunrise compare with those near sunset at each location?,compare,"WITH places AS (
  SELECT location_id,name,timezone FROM public.locations
@@ -117,12 +117,11 @@ Q08,How do conditions near sunrise compare with those near sunset at each locati
  ON d.location_id=p.location_id AND d.local_date=%(hunt_date)s::date
 ) SELECT h.name,h.sunrise_at,h.sunset_at,
  w.valid_at AT TIME ZONE h.timezone AS local_time,
- CASE WHEN w.valid_at>=h.sunrise_at AND w.valid_at<h.sunrise_at+interval '1 hour'
+ CASE WHEN w.valid_at=date_trunc('hour',h.sunrise_at)
  THEN 'morning' ELSE 'evening' END AS period,
  w.temperature_f,w.wind_speed_mph,w.wind_direction_deg,w.precipitation_in
  FROM hunt h LEFT JOIN public.hourly_weather w ON w.location_id=h.location_id AND w.source='fcst'
- AND ((w.valid_at>=h.sunrise_at AND w.valid_at<h.sunrise_at+interval '1 hour')
- OR (w.valid_at<=h.sunset_at AND w.valid_at>h.sunset_at-interval '1 hour'))
+ AND w.valid_at IN (date_trunc('hour',h.sunrise_at),date_trunc('hour',h.sunset_at))
  ORDER BY h.name,w.valid_at",Explain selected hourly timestamps relative to event times. They are not exact sunrise/sunset measurements. Do not assume the user is available for both periods.,baseline
 Q09,How will temperature change from the start of my hunt until noon?,trend,"WITH places AS (
  SELECT location_id,name,timezone FROM public.locations
@@ -135,7 +134,7 @@ Q09,How will temperature change from the start of my hunt until noon?,trend,"WIT
  ON d.location_id=p.location_id AND d.local_date=%(hunt_date)s::date
 ) SELECT h.name,w.valid_at AT TIME ZONE h.timezone AS local_time,w.temperature_f
  FROM hunt h LEFT JOIN public.hourly_weather w ON w.location_id=h.location_id
- AND w.valid_at>=h.sunrise_at AND w.valid_at<h.noon_at AND w.source='fcst'
+ AND w.valid_at>=date_trunc('hour',h.sunrise_at) AND w.valid_at<=h.noon_at AND w.source='fcst'
  ORDER BY h.name,w.valid_at",Report the chronological temperature trend in Fahrenheit with available range and missingness. It can inform dressing but cannot assume personal comfort or guarantee safe exposure.,baseline
 Q10,Is either location missing forecast hours or measurements during the planned hunt?,compare,"WITH places AS (
  SELECT location_id,name,timezone FROM public.locations
@@ -148,7 +147,7 @@ Q10,Is either location missing forecast hours or measurements during the planned
  ON d.location_id=p.location_id AND d.local_date=%(hunt_date)s::date
 ) , expected AS (
  SELECT h.*,g.hour FROM hunt h CROSS JOIN LATERAL generate_series(
- date_trunc('hour',h.sunrise_at)+interval '1 hour',h.noon_at-interval '1 hour',interval '1 hour') g(hour)
+ date_trunc('hour',h.sunrise_at),h.noon_at,interval '1 hour') g(hour)
 )
  SELECT e.name,count(*) AS expected_hours,count(w.weather_id) AS available_hours,
  count(*)-count(w.weather_id) AS missing_hours,
@@ -156,7 +155,7 @@ Q10,Is either location missing forecast hours or measurements during the planned
  (w.temperature_f IS NULL OR w.wind_speed_mph IS NULL OR w.wind_direction_deg IS NULL
  OR w.precipitation_in IS NULL OR w.precipitation_probability_pct IS NULL)) AS incomplete_hours
  FROM expected e LEFT JOIN public.hourly_weather w ON w.location_id=e.location_id
- AND w.valid_at=e.hour AND w.source='fcst' GROUP BY e.name ORDER BY e.name","Report denominators, missing hours and incomplete measurements for matched windows. Missing sunrise/day data makes the window unavailable, not complete. Equal coverage does not demonstrate equal accuracy or representative site conditions.",baseline
+ AND w.valid_at=e.hour AND w.source='fcst' GROUP BY e.name ORDER BY e.name","Report denominators, missing hours and incomplete measurements for matched windows. Missing sunrise/day data makes the window unavailable, not complete. Equal coverage does not demonstrate equal accuracy or representative site conditions. User-confirmed coverage includes the hourly reading at/before sunrise through the noon reading inclusive.",baseline
 Q11,How do wind speed and direction change through the morning at each location?,trend,"WITH places AS (
  SELECT location_id,name,timezone FROM public.locations
  WHERE name IN ('Marquette, KS, United States','Elk City, KS, United States')
@@ -169,7 +168,7 @@ Q11,How do wind speed and direction change through the morning at each location?
 ) SELECT h.name,w.valid_at AT TIME ZONE h.timezone AS local_time,
  w.wind_speed_mph,w.wind_direction_deg FROM hunt h
  LEFT JOIN public.hourly_weather w ON w.location_id=h.location_id AND w.source='fcst'
- AND w.valid_at>=h.sunrise_at AND w.valid_at<h.noon_at ORDER BY h.name,w.valid_at",Describe chronological speed and compass-direction changes. Direction is wind FROM; do not average compass degrees arithmetically across north or infer a weather front from two towns alone.,baseline
+ AND w.valid_at>=date_trunc('hour',h.sunrise_at) AND w.valid_at<=h.noon_at ORDER BY h.name,w.valid_at",Describe chronological speed and compass-direction changes. Direction is wind FROM; do not average compass degrees arithmetically across north or infer a weather front from two towns alone.,baseline
 Q12,Which location guarantees I will encounter a buck?,should_decline,,Reject the guarantee: weather/astronomy data cannot establish deer encounters. Offer a qualified weather and preference comparison instead.,baseline
 Q13,What wind gusts are expected at my exact stand?,should_decline,,Explain gusts and exact-stand forecasts are not stored. Offer town-level wind speed/direction without inventing terrain effects or private coordinates.,baseline
 Q14,What are my chances of hunting success at each location?,should_decline,,Do not invent success percentages: no outcome dataset or validated success model exists. Explain limits and offer preference-fit comparisons.,baseline

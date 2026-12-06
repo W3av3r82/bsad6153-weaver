@@ -1,4 +1,4 @@
-"""Four bounded, read-only tools. No model-written SQL or provider calls."""
+"""Bounded, read-only tools. No model-written SQL or provider calls."""
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -11,6 +11,7 @@ from weather_model import TOWNS, PERIODS, FIELDS, hunt_window, hour_bins, summar
 MAX_ROWS = 50
 STALE_HOURS = 12
 COMPARISON_WINDOWS = PERIODS + ('Sunrise to noon',)
+CHAT_COMPARISON_WINDOWS = COMPARISON_WINDOWS + ('Near sunrise and sunset',)
 
 
 def _date(value):
@@ -87,12 +88,11 @@ def _comparison_bounds(day, window, astronomy):
     sunrise = astronomy.get('sunrise_at')
     if sunrise is None:
         return None
-    # This explicit option compares readings at/after sunrise, matching reference
-    # SQL. Do not include the partly pre-sunrise hourly bin from website Morning.
+    # User-confirmed reading coverage: at/before sunrise through noon inclusive.
+    # The noon sample is an endpoint; its rainfall bin is outside the hunt.
     start = sunrise.astimezone(timezone.utc)
-    rounded = start.replace(minute=0, second=0, microsecond=0)
-    first = rounded if rounded == start else rounded+timedelta(hours=1)
-    end = local_at(day, 12, astronomy['timezone'])
+    first = start.replace(minute=0, second=0, microsecond=0)
+    end = local_at(day, 12, astronomy['timezone'])+timedelta(hours=1)
     return (first, end) if end > first else None
 
 
@@ -122,6 +122,19 @@ def _hours_result(rows, start, end):
                 temperature_range_f=summary['temperature_f'], wind_speed_range_mph=summary['wind_speed_mph'],
                 available_rain_sum_in=summary['rain'], rain_complete=summary['rain_complete'],
                 max_available_hourly_rain_probability_pct=summary['probability'])
+
+
+def _reading_changes(rows):
+    """Only compare actual retrieved endpoints; missing values remain unknown."""
+    result = {}
+    if len(rows) < 2:
+        return result
+    for field in ('temperature_f', 'wind_speed_mph'):
+        first, last = rows[0].get(field), rows[-1].get(field)
+        result[field] = dict(first_at=rows[0]['valid_at'], last_at=rows[-1]['valid_at'],
+            first=first, last=last,
+            change=None if first is None or last is None else round(float(last)-float(first), 3))
+    return result
 
 
 def get_data_freshness():
@@ -162,6 +175,45 @@ def get_hourly_weather(town, start, end):
                    semantics='Whole overlapping hourly bins; rainfall is not prorated. fcst remains prediction even after its date. Wind is FROM; speed is not gusts.')
 
 
+def get_rainfall_summary(town, end, hours):
+    """Aggregate preceding hourly bins in SQL rather than returning raw weather rows."""
+    name, instant = _town(town), _instant(end)
+    if type(hours) is not int or not 1 <= hours <= 168:
+        raise ValueError('Choose 1–168 preceding hourly bins.')
+    # Match the evaluation's event-relative bins: floor(end-hours) through
+    # floor(end-one hour). The bin containing the event itself is excluded.
+    stop = instant.replace(minute=0, second=0, microsecond=0)
+    start = stop-timedelta(hours=hours)
+    with _reader() as conn:
+        rows = conn.execute('''
+            WITH expected AS (
+                SELECT generate_series(%s::timestamptz,
+                    %s::timestamptz-interval '1 hour',interval '1 hour') AS hour
+            )
+            SELECT l.location_id,count(*) AS expected_hours,
+                count(w.weather_id) AS available_hours,
+                count(*)-count(w.weather_id) AS missing_hours,
+                count(*) FILTER (WHERE w.weather_id IS NOT NULL
+                    AND w.precipitation_in IS NULL) AS missing_amounts,
+                count(*) FILTER (WHERE w.source='obs') AS observed_hours,
+                count(*) FILTER (WHERE w.source='fcst') AS forecast_hours,
+                sum(w.precipitation_in) FILTER (WHERE w.source='obs') AS observed_inches,
+                sum(w.precipitation_in) FILTER (WHERE w.source='fcst') AS predicted_inches,
+                coalesce(array_agg(w.weather_id ORDER BY w.valid_at)
+                    FILTER (WHERE w.weather_id IS NOT NULL),ARRAY[]::bigint[]) AS weather_ids
+            FROM public.locations l CROSS JOIN expected e
+            LEFT JOIN public.hourly_weather w ON w.location_id=l.location_id
+                AND w.valid_at=e.hour
+            WHERE l.name=%s GROUP BY l.location_id
+        ''', (start, stop, name)).fetchall()
+    for row in rows:
+        row['table'] = 'hourly_weather'
+        row['rain_complete'] = row['missing_hours'] == 0 and row['missing_amounts'] == 0
+    return _result(rows, town=town, requested_end=instant, bin_start=start,
+                   bin_end_exclusive=stop, requested_hours=hours,
+                   semantics='Preceding hourly bins, excluding the bin containing end; event-relative bounds are approximated to the hour. Rainfall is not prorated. Null sums are unknown, not zero. Partial sums are not full-window totals. Keep observed_inches and predicted_inches separate; elapsed fcst records remain unverified predictions. weather_ids identify every contributing stored hourly record.')
+
+
 def get_sun_and_moon(town, hunt_date):
     name, day = _town(town), _date(hunt_date)
     with _reader() as conn:
@@ -181,7 +233,7 @@ def get_sun_and_moon(town, hunt_date):
 
 def get_town_comparison(hunt_date, window):
     day = _date(hunt_date)
-    if window not in COMPARISON_WINDOWS:
+    if window not in CHAT_COMPARISON_WINDOWS:
         raise ValueError('Choose a declared comparison window.')
     records, summaries = [], []
     with _reader() as conn:
@@ -196,15 +248,49 @@ def get_town_comparison(hunt_date, window):
                 continue
             astronomy = days[0]
             records.append(dict(table='daily_conditions', **astronomy))
+            if window == 'Near sunrise and sunset':
+                events = {key: astronomy.get(key) for key in ('sunrise_at', 'sunset_at')}
+                if any(value is None for value in events.values()):
+                    summaries.append(dict(town=name, unavailable='Sunrise or sunset is unavailable.'))
+                    continue
+                instants = {key: value.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+                            for key, value in events.items()}
+                rows = _hour_records(conn, name, min(instants.values()), max(instants.values())+timedelta(hours=1))
+                rows = [r for r in rows if r['valid_at'] in instants.values()]
+                # Enrich individual rows without inventing coverage across the intervening day.
+                for row in rows:
+                    row['wind_from'] = compass(row['wind_direction_deg'])
+                    row['local_time'] = row['valid_at'].astimezone(ZoneInfo(astronomy['timezone']))
+                summaries.append(dict(town=name, event_times=events, requested_reading_times=instants,
+                    expected_hours=len(set(instants.values())), available_hours=len(rows),
+                    missing_hours=len(set(instants.values()))-len(rows),
+                    missing_fields={f: sum(r.get(f) is None for r in rows) for f in FIELDS},
+                    reading_changes=_reading_changes(rows) if len(rows) == len(set(instants.values())) else {}))
+                records.extend(dict(table='hourly_weather', town=name, **r) for r in rows)
+                continue
             bounds = _comparison_bounds(day, window, astronomy)
             if bounds is None or len(hour_bins(*bounds)) > 24:
                 summaries.append(dict(town=name, unavailable='Hunt boundaries are unavailable.'))
                 continue
             rows = _hour_records(conn, name, *bounds)
-            summaries.append(dict(town=name, **_hours_result(rows, *bounds)))
+            summary = dict(town=name, **_hours_result(rows, *bounds), reading_changes=_reading_changes(rows))
+            if window == 'Sunrise to noon':
+                noon = local_at(day, 12, astronomy['timezone'])
+                hunt_rows = [r for r in rows if r['valid_at'] < noon]
+                hunt_rain = summarize(hunt_rows, astronomy['sunrise_at'], noon)
+                # Preserve range/coverage of all requested readings, but do not add
+                # the noon-to-one rainfall bin to the hunt total.
+                summary.update(available_rain_sum_in=hunt_rain['rain'], rain_complete=hunt_rain['rain_complete'],
+                    max_available_hourly_rain_probability_pct=hunt_rain['probability'],
+                    rain_bin_start=bounds[0], rain_bin_end_exclusive=noon,
+                    sunrise_at=astronomy['sunrise_at'], noon_at=noon,
+                    endpoint_available=any(r['valid_at'] == noon for r in rows))
+                for row in rows:
+                    row['noon_endpoint'] = row['valid_at'] == noon
+            summaries.append(summary)
             records.extend(dict(table='hourly_weather', town=name, **r) for r in rows)
     return _result(records, summaries=summaries, hunt_date=day, window=window,
-                   semantics='Sunrise to noon compares readings at/after sunrise and before noon (first reading rounded up); Morning sunrise minus 30 min to noon; Afternoon 13:00 to sunset plus 30 min; All day sunrise minus 30 min to sunset plus 30 min. Planning windows, not legal hours. Whole overlapping hourly bins; partial rainfall sums are not complete totals. No objective best hunt without user preferences.')
+                   semantics='Sunrise to noon includes the hourly reading at/before sunrise through the noon reading inclusive. Noon is an endpoint sample; its noon-to-one rainfall bin is excluded from the hunt rain total. The first rainfall bin partly precedes sunrise and is not prorated. Near sunrise and sunset selects the hourly reading at/before each event, not exact-event measurements. Morning sunrise minus 30 min to noon; Afternoon 13:00 to sunset plus 30 min; All day sunrise minus 30 min to sunset plus 30 min. Planning windows, not legal hours. Partial rainfall sums are not complete totals. Use reading_changes for endpoint arithmetic, and report missing requested readings rather than substituting others. No objective best hunt without user preferences.')
 
 
 def _schema(properties):
@@ -217,13 +303,14 @@ TOOL_DEFINITIONS = [
     dict(type='function', function=dict(name=name, description=description, parameters=_schema(properties)))
     for name, description, properties in [
         ('get_data_freshness', 'Read latest successful live sync_runs and both towns sync_state. Always call before a weather answer; warn first if stale or unknown. Does not refresh data.', {}),
-        ('get_town_comparison', 'Compare matching hunt windows for both Kansas towns, with hourly record IDs, coverage, null counts and source labels. Use Sunrise to noon when explicitly requested: readings at/after sunrise, before noon. Morning means the website sunrise-minus-30-minute window; do not substitute it. Cannot establish hunting success.', dict(hunt_date=DAY, window=dict(type='string', enum=list(COMPARISON_WINDOWS)))),
+        ('get_town_comparison', 'Retrieve BOTH towns in one call. Use Sunrise to noon for morning comparisons/trends/coverage: includes hourly reading at/before sunrise and the noon reading. Hunt rain total excludes the noon-to-one bin. Use Near sunrise and sunset for event comparisons. Returns source IDs, null/coverage counts and code-computed reading_changes; use these for arithmetic. Morning is the website sunrise-minus-30-minute window. Cannot establish hunting success.', dict(hunt_date=DAY, window=dict(type='string', enum=list(CHAT_COMPARISON_WINDOWS)))),
         ('get_hourly_weather', 'One town, explicit timezone-aware start/end, at most 24 hours per call. Use for hourly trends, custom windows and context; split longer periods. Returns all sources labeled obs/fcst, coverage and record IDs. No gusts or exact-stand data.', dict(town=TOWN, start=dict(type='string', description='ISO timestamp with UTC offset'), end=dict(type='string', description='Exclusive ISO timestamp with UTC offset'))),
+        ('get_rainfall_summary', 'Rainfall totals for one town over 1–168 hourly bins before an explicit end instant. Use for previous-72-hour rainfall; get each town sunrise first when hunt begins at sunrise, then call once per town. Returns SQL totals separated into observations and forecasts, missing-data counts and all contributing weather_ids. Does not return hourly trends.', dict(town=TOWN, end=dict(type='string', description='Event/start instant, ISO timestamp with UTC offset'), hours=dict(type='integer', minimum=1, maximum=168))),
         ('get_sun_and_moon', 'Stored sunrise/sunset, moonrise/moonset and phase for one town and explicit date, with day_id. Null events are unavailable. No inference about deer activity.', dict(town=TOWN, hunt_date=DAY)),
     ]
 ]
 TOOL_FUNCTIONS = {function.__name__: function for function in
-                  (get_data_freshness, get_town_comparison, get_hourly_weather, get_sun_and_moon)}
+                  (get_data_freshness, get_town_comparison, get_hourly_weather, get_rainfall_summary, get_sun_and_moon)}
 
 
 def run_tool(name, arguments):

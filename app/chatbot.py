@@ -33,6 +33,22 @@ def pace_requests(messages, recent, wait=sleep, clock=monotonic):
         wait(min(60, max(0.1, 65-(now-recent[0][0]))))
 
 
+def missing_requested_towns(question, trace):
+    """Check lookup coverage, not whether an answer's prose is factually correct."""
+    both = re.search(r'\b(?:both|each|two)\s+(?:towns?|locations?)\b', question, re.I)
+    weather = [item for item in trace if item['tool'] in
+               ('get_hourly_weather', 'get_rainfall_summary', 'get_town_comparison')]
+    if not both or not weather:
+        return []  # Unsupported requests/clarifications need no weather lookup.
+    checked = set()
+    for item in weather:
+        if item['tool'] == 'get_town_comparison':
+            checked.update(('Marquette', 'Elk City'))  # Includes explicit unavailable-town results.
+        elif item['arguments'].get('town'):
+            checked.add(item['arguments']['town'])
+    return [town for town in ('Marquette', 'Elk City') if town not in checked]
+
+
 
 def ask(question, *, client=None):
     """One self-contained question. No conversation history, credentials or owner SQL sent."""
@@ -40,12 +56,13 @@ def ask(question, *, client=None):
     trace, usage = [], []
     status, fresh = 'ok', None
     recent = []
+    coverage_retry = False
 
     def finish(text):
         # Sources and warning are generated from executed tools, never trusted to model text.
         sources = []
         for item in trace:
-            ids = [{k: r[k] for k in ('table', 'run_id', 'location_id', 'day_id', 'weather_id') if k in r}
+            ids = [{k: r[k] for k in ('table', 'run_id', 'location_id', 'day_id', 'weather_id', 'weather_ids') if k in r}
                    for r in item['result'].get('records', [])]
             sources.append(f"{item['tool']}({json.dumps(item['arguments'], sort_keys=True)}) — "
                            f"{item['result'].get('row_count', 0)} records; IDs: {json.dumps(ids)}"
@@ -146,6 +163,19 @@ def ask(question, *, client=None):
             return finish('The response reached its length limit. Please ask a narrower question.')
         message = choice.message
         if not message.tool_calls:
+            missing = missing_requested_towns(question, trace)
+            if missing:
+                if not coverage_retry and len(trace) < MAX_TOOL_CALLS and step < MAX_STEPS-1:
+                    coverage_retry = True
+                    messages.append(dict(role='user', content=(
+                        'Coverage check: weather was requested for both towns, but no weather lookup '
+                        'has checked '+', '.join(missing)+'. Retrieve the missing town data before '
+                        'answering. Use get_town_comparison for matching windows. Not retrieved is '
+                        'not evidence that stored data is unavailable.')))
+                    continue
+                status = 'incomplete_coverage'
+                return finish('The lookup did not complete both requested towns. I cannot present '
+                              'this as a complete comparison. Please try the comparison again.')
             # No weather data => only an explicit clarification/decline is allowed by prompt.
             # Freshness questions can be answered from freshness alone; semantic checking is evaluated by user.
             return finish(message.content or 'No answer was returned. Please ask a narrower question.')

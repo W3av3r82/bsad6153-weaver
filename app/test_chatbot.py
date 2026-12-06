@@ -21,6 +21,28 @@ def freshness():
 
 
 class ConversationTests(unittest.TestCase):
+    def test_partial_town_lookup_requests_completion_before_final_answer(self):
+        client = MagicMock()
+        single = N(id='single',function=N(name='get_hourly_weather',arguments='{"town":"Marquette"}'))
+        both = N(id='both',function=N(name='get_town_comparison',arguments='{"hunt_date":"2026-12-06","window":"Sunrise to noon"}'))
+        client.chat.completions.create.side_effect = [response(calls=[single]),
+            response('Only Marquette; Elk City unavailable.'),response(calls=[both]),response('Both towns checked.')]
+        with patch.object(c,'run_tool',side_effect=[freshness(),dict(row_count=1,records=[dict(weather_id=1)]),
+                dict(row_count=2,records=[dict(weather_id=1),dict(weather_id=2)])]):
+            answer=c.ask('Compare each location.',client=client)
+        self.assertEqual(answer['status'],'ok')
+        self.assertIn('Both towns checked.',answer['answer'])
+        self.assertNotIn('Elk City unavailable.',answer['answer'])
+
+    def test_uncompleted_town_lookup_is_not_presented_as_complete(self):
+        client=MagicMock()
+        single=N(id='single',function=N(name='get_hourly_weather',arguments='{"town":"Marquette"}'))
+        client.chat.completions.create.side_effect=[response(calls=[single]),response('Incomplete.'),response('Incomplete again.')]
+        with patch.object(c,'run_tool',side_effect=[freshness(),dict(row_count=1,records=[dict(weather_id=1)])]):
+            answer=c.ask('Compare both towns.',client=client)
+        self.assertEqual(answer['status'],'incomplete_coverage')
+        self.assertNotIn('Incomplete again.',answer['answer'])
+
     def test_known_fresh_status_uses_neutral_heading(self):
         client = MagicMock()
         client.chat.completions.create.return_value = response(

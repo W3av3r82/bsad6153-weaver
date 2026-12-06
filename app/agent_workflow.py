@@ -13,6 +13,7 @@ from agent_store import (start_run, record_trace, finish_run, save_proposal,
 from chat_tools import (run_tool, COMPARISON_WINDOWS, _date, _town,
                         _comparison_bounds, _safe)
 from db_deadline import WORK_DEADLINE, remaining
+from weather_model import summarize, local_at
 
 MODEL = 'openai/gpt-oss-120b'
 MAX_STEPS = 8
@@ -158,6 +159,8 @@ def render_content(selection, fresh, astronomy, weather, explanation):
                       'Rain: '+('Unavailable' if rain is None else f'{rain:.3f} in')+
                       (' (complete bin coverage)' if summary['rain_complete'] else ' (partial/unknown; not a full-window total)'),
                       'Sources: '+json.dumps(summary.get('source_counts', {}))])
+        if summary.get('rain_bin_end_exclusive'):
+            parts.append('Rain total excludes the noon-to-one bin. First bin partly precedes sunrise; no rainfall proration. Noon is a temperature/wind endpoint sample.')
         records = [r for r in weather['records'] if r.get('town') == summary['town'] and 'weather_id' in r]
         if records:
             for label, row in [('First', records[0]), ('Last', records[-1])]:
@@ -222,6 +225,14 @@ def run_workflow(hunt_date, window, towns, preferences='', *, client=None, progr
             hours = read('get_hourly_weather', dict(town=towns[0], start=bounds[0].isoformat(),end=bounds[1].isoformat()))
             summary = {k:v for k,v in hours.items() if k not in ('records','row_count','semantics')}
             summary['town'] = _town(towns[0])
+            if window == 'Sunrise to noon':
+                noon = local_at(day, 12, values['timezone'])
+                rain_rows = [{**r, 'valid_at':datetime.fromisoformat(r['valid_at'])}
+                             for r in hours['records'] if datetime.fromisoformat(r['valid_at']) < noon]
+                rain = summarize(rain_rows, values['sunrise_at'], noon)
+                summary.update(available_rain_sum_in=rain['rain'], rain_complete=rain['rain_complete'],
+                    max_available_hourly_rain_probability_pct=rain['probability'],
+                    rain_bin_end_exclusive=noon.isoformat())
             weather = dict(summaries=[summary],records=[dict(table='hourly_weather',town=_town(towns[0]),**r) for r in hours['records']])
         step('get_weather', 'Retrieve matching stored conditions without inventing missing values.', calls[-1])
         if len(weather.get('summaries', [])) != len(towns) or any(not s.get('available_hours') for s in weather['summaries']):
