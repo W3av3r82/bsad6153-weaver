@@ -5,21 +5,24 @@
 Joshua supplied the Milestone 5 grades: five correct, three partial, seven wrong.
 He approved two clearly labeled measures: full-credit accuracy 33.3%, and
 half-credit for partial answers 43.3%. Those original grades are preserved.
-The Milestone 6 golden-question rerun and Joshua's new grades are pending.
-No current chatbot accuracy or improvement is invented here.
+The December 6 rerun is saved in evals/results/m6_golden.csv. Joshua graded
+all 15: nine correct, four partial, two wrong. These are his semantic judgments,
+not automatically inferred from status=ok. Full-credit accuracy is 60.0%; with
+partial answers receiving half credit it is 73.3%. Original answers and grades
+are preserved while targeted fixes are evaluated separately.
 
 | Measure | Milestone 5 | Milestone 6 so far |
 |---|---|---|
-| Golden-question accuracy, full-credit | 5/15 = 33.3% | Pending rerun/user grades |
-| Golden-question accuracy, partial half-credit | 43.3% | Pending rerun/user grades |
-| Should-decline handling, user labels | 3 correct + 1 partial of 4 | Pending rerun/user grades |
+| Golden-question accuracy, full-credit | 5/15 = 33.3% | 9/15 = 60.0% |
+| Golden-question accuracy, partial half-credit | 43.3% | 73.3% |
+| Should-decline handling, user labels | 3 correct + 1 partial of 4 | 2 correct + 2 partial of 4 (50% full / 75% half-credit) |
 | Agent task success | Not built | 6/6 mechanical criteria checks; Joshua confirmed the four generated explanations |
 | Agent outcome consistency | Not built | 3/3 task pairs had matching terminal outcomes |
-| Average recorded cost per question | $0, Groq Free | Pending chatbot rerun |
+| Average recorded cost per question | $0, Groq Free | $0, Groq Free |
 | Average recorded cost per agent run | Not built | $0, Groq Free |
 | Median agent response time | Not built | 21.287 seconds |
 | Maximum agent response time | Not built | 23.022 seconds |
-| Median/maximum chatbot response time | See original m5.csv | Pending rerun |
+| Median/maximum chatbot response time | 1.145 / 204.561 seconds | 68.213 / 206.516 seconds |
 
 ## Six formal agent attempts
 
@@ -66,7 +69,6 @@ evaluation-checker bug, separately from system-answer failure categories.
 
 ## Still required
 
-- Golden-question rerun and Joshua's own grades/reasons.
 - Classify actual system failures, fix the most common cause and rerun affected
   questions, preserving before/after evidence and commit references.
 - Fill remaining comparison metrics from measured data and identify commits
@@ -83,3 +85,117 @@ clarification that none was supplied for that run, he said “got it, looks good
 These are recorded human confirmations, not automatic proposal Accept actions
 or a fresh numerical audit. Formal proposals remain pending unless reviewed
 separately through their Accept/Reject controls. Original m6.csv is preserved.
+
+
+## Chatbot failure analysis and targeted fixes (December 6)
+
+The original M6 capture used readings after sunrise and before noon. During
+review Joshua clarified his expected reading coverage: the hourly record at
+or before sunrise through the noon reading inclusive. New reference queries
+and scenario text now state this contract. Original m5.csv and m6_golden.csv
+retain their original prompts, reference SQL, responses and grades. Thus the
+new endpoint retests also reflect an explicit requirements correction; they
+must not be represented as identical-window before/after measurements.
+
+| Question | Joshua's original M6 grade | Failure classification / observed issue |
+|---|---|---|
+| Q08 | partial | Bad tool parameters / incomplete retrieval: no Elk City weather lookup. Model misread: morning/evening temperature wording contradicts numbers. |
+| Q09 | wrong | Bad tool parameters: only Marquette, query excludes noon; model misread says noon is not stored without checking it. |
+| Q10 | wrong | Bad tool parameters / window contract: expected only 08:00–11:00; user expects 07:00–12:00 readings. |
+| Q11 | partial | Bad tool parameters / window contract: missing noon. Additional model misread reverses the sign of the town wind comparison. Joshua's reason is preserved as missing noon. |
+| Q13 | partial | Should decline unsupported gust/stand detail, but explanation omits the town-only location limit. Beyond available data; incomplete explanation. |
+| Q14 | partial | Should decline success probabilities, but bare refusal omits why and the available weather-comparison alternative. Beyond available data; incomplete explanation. |
+
+No user-graded failure above is attributed solely to staleness: stale data
+must warn and continue. The common repair target is retrieval coverage and
+window parameters (Q08–Q11), rather than more follow-up questions. A single
+both-town comparison lookup now provides the requested six morning readings;
+a near-sunrise/sunset option retrieves both event readings for both towns.
+Coverage and endpoint temperature/wind changes are computed in code. Noon's
+rainfall bin is excluded from hunt totals. A conversation guard asks once for
+an unqueried requested town before allowing a final weather comparison;
+if still incomplete it reports incomplete coverage. That guard checks attempted
+lookup coverage, not the factual correctness of generated prose.
+
+Prompt instructions now require both the missing-gust and unknown-stand
+limitations, and explain the absence of wildlife/outcome data when declining
+success estimates while offering a supported weather comparison. These
+semantic improvements remain prompt-based and require human review.
+
+Q03 was graded correct by Joshua, and its grade is unchanged. Independently,
+the recorded status is tool_error: a 72-hour request exceeded the hourly
+tool's 24-hour bound. A new bounded rainfall-summary SELECT handles 1–168
+preceding bins without returning all raw fields. The separate Q03 retest
+(evals/results/m6_q03_rainfall_fix.csv) retrieved all 72 bins per town and
+returned 0.368 / 1.283 forecast inches, matching its reference query. The
+retest grade remains blank. It does not retroactively alter Q03's original
+grade or turn forecasts into observations.
+
+The pre-fix M6 chatbot capture used 92,419 input and 6,903 output tokens;
+mean response time was 69.293 seconds, including request pacing and retries.
+M5 used 51,982 input and 3,955 output tokens, mean 19.793 seconds. Its very
+short median partly reflects early refusals rather than completed weather
+retrieval. Both recorded actual costs are zero on Groq Free. The slower M6
+run is reported rather than hidden as an improvement.
+
+The M5-to-original-M6 grade comparison includes chatbot corrections already
+introduced in commit 4004fe6 and wind wording work in c22f27e, before the M5
+merge 769a140. Commit e476d26 added the fixed agent workflow; it must not be
+credited with all chatbot accuracy changes. The coverage/rainfall fixes are in local commit 8b6d7d3. Targeted human
+grades remain pending; no public deployment is claimed.
+
+Targeted Q08–Q11 and Q13–Q14 answers were captured separately in
+evals/results/m6_coverage_fix.csv. Q08/Q13/Q14 returned answers; Q09/Q10/Q11
+hit the free-plan request-size guard after retrieving both towns. This is
+a tool/context packaging bug, not missing weather data. Full repeated field
+names made the larger six-reading comparisons exceed the conservative
+per-request allowance. The model context now uses compact column-aligned
+arrays without dropping any record IDs, values or nulls; the full dictionary
+trace and code-generated sources remain unchanged. A regression reconstructs
+all original values from the compact table. Replays of the three captured
+payloads fit the same free-plan request guard (about 15,150 context characters).
+Compact-context commit 068741f preserves the same data and request guards.
+Those three answers were rerun into evals/results/m6_coverage_compact.csv;
+all three returned status=ok, with grades left blank for Joshua.
+the failed captures remain unchanged. Grades and reasons remain blank until
+Joshua reviews the revised answers. Do not replace the original 15-answer
+accuracy with a score based only on selected retests.
+
+
+### Verified retrieval checks (not human answer grades)
+
+- Q08 retrieved both event readings for both towns: four reference rows, zero
+  discrepancies in temperature, wind speed/direction or rainfall amount.
+- Revised Q09 retrieved all twelve 07:00–12:00 readings across both towns:
+  twelve reference rows, zero numerical discrepancies. The response returned
+  noon temperatures 41.6 F and 51.1 F and endpoint changes -3.6 F and -2.7 F.
+  Its prose associates the first hourly value with sunrise rather than clearly
+  labeling the 07:00 sample; this remains a human-review point, not proof of
+  exact-event measurements.
+- Revised Q10 returned 6/6 expected readings for each town with no missing
+  hours or listed fields. Original Q10 used 4/4 under the earlier contract.
+- Q13 now explains both absent gust measurements and town-only (not stand)
+  location coverage, and offers supported wind data.
+- Q14 now explains the absence of wildlife/success data and offers a weather
+  comparison. Human grading of both revised declines remains pending.
+
+Automated offline checks: 47 app tests passed after coverage changes; the
+compact-context regression increased the suite to 48 (the changed chatbot
+module's 13 tests passed). The 10 evaluation checks passed. The agent module's
+13 tests also passed after adding the noon-rain distinction for one-town
+proposals. No statement here claims live agent retesting of the new window.
+A read-only preflight confirmed the expanded both-town sunrise/noon payload
+fits the existing agent budget (5,823 conservative input-token upper estimate,
+plus 1,200 output tokens); no new agent proposal or model call was made.
+
+The final Q11 capture includes both towns and six readings each, through noon.
+Captured status=ok is a completed response, not a semantic grade. All six
+revised answers remain subject to Joshua's own grading. The initial context-limit
+captures are preserved alongside the successful compact-format reruns.
+
+Q11 still needs semantic review: its headings combine UTC clock times with a
+UTC-6 label, and its claimed Marquette net direction change is -9 degrees
+although the retrieved bearings 5 to 346 imply -19 degrees along the returned
+steps. Its individual readings and noon coverage are preserved in the capture.
+These issues are not silently corrected in the saved model answer and do not
+receive an automatic passing grade.
