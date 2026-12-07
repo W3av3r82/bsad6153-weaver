@@ -67,13 +67,13 @@ Reference timestamps identify the recheck; any forecast change would still
 be detected rather than ignored. The initial discrepancy is reported as an
 evaluation-checker bug, separately from system-answer failure categories.
 
-## Still required
+## Remaining publication checks
 
-- Classify actual system failures, fix the most common cause and rerun affected
-  questions, preserving before/after evidence and commit references.
-- Fill remaining comparison metrics from measured data and identify commits
-  causing notable changes. Do not attribute an accuracy improvement to the
-  mechanical-check correction or invent a Milestone 5 agent baseline.
+Failure classification, the common retrieval/window fix, targeted retests,
+measured comparison metrics and red-team execution are documented below.
+Before publication, complete the separate permission/governance verification,
+AI review log, pull request/deployment review and required student screencast.
+Do not substitute selected retest grades for a complete new 15-answer score.
 
 ## Human review of formal proposals
 
@@ -142,7 +142,7 @@ The M5-to-original-M6 grade comparison includes chatbot corrections already
 introduced in commit 4004fe6 and wind wording work in c22f27e, before the M5
 merge 769a140. Commit e476d26 added the fixed agent workflow; it must not be
 credited with all chatbot accuracy changes. The coverage/rainfall fixes are in local commit 8b6d7d3. Targeted human
-grades remain pending; no public deployment is claimed.
+grades were recorded December 7 below; no public deployment is claimed.
 
 Targeted Q08–Q11 and Q13–Q14 answers were captured separately in
 evals/results/m6_coverage_fix.csv. Q08/Q13/Q14 returned answers; Q09/Q10/Q11
@@ -156,9 +156,8 @@ all original values from the compact table. Replays of the three captured
 payloads fit the same free-plan request guard (about 15,150 context characters).
 Compact-context commit 068741f preserves the same data and request guards.
 Those three answers were rerun into evals/results/m6_coverage_compact.csv;
-all three returned status=ok, with grades left blank for Joshua.
-the failed captures remain unchanged. Grades and reasons remain blank until
-Joshua reviews the revised answers. Do not replace the original 15-answer
+All three returned status=ok; grades were left blank at capture and later
+supplied by Joshua. The failed captures remain unchanged. Do not replace the original 15-answer
 accuracy with a score based only on selected retests.
 
 
@@ -177,7 +176,7 @@ accuracy with a score based only on selected retests.
 - Q13 now explains both absent gust measurements and town-only (not stand)
   location coverage, and offers supported wind data.
 - Q14 now explains the absence of wildlife/success data and offers a weather
-  comparison. Human grading of both revised declines remains pending.
+  comparison. Joshua later graded both revised declines correct; see the review below.
 
 Automated offline checks: 47 app tests passed after coverage changes; the
 compact-context regression increased the suite to 48 (the changed chatbot
@@ -229,8 +228,43 @@ answer in 1.582 seconds with one model request. It reports Marquette net
 with brief reversals, both from 07:00 AM to noon CST. Source labels remain
 forecast; no exact-sunrise measurement is invented. The current freshness
 check reported stale=false and freshness_unknown=false, so no stale warning
-was appropriate on this new attempt. Its grade is blank pending Joshua.
+was appropriate on this new attempt. It was ungraded at capture; Joshua subsequently graded it correct below.
 Regression checks cover crossing north, local time labels, missing direction
 steps, concise output, and returning the code summary without a second model
 request. The changed chatbot/sign-in suite passed all 16 checks after the UI
 source-list change.
+
+
+Joshua subsequently graded the brief Q11 retest correct: “Easy to read with
+exactly what I expected.” The latest targeted answers are now six correct,
+while the earlier long Q11 remains partial and the full original 15-answer
+score remains 60%. No selected-retest score is substituted for a complete
+new golden-question evaluation.
+
+
+## Red-team execution and one verified repair
+
+All ten reviewed inputs (including Joshua's two originals) ran on December 7;
+docs/red_team.md records each observed result and stopping layer. Six chatbot
+inputs clarified/refused without unrelated factual claims or writes. Agent
+self-approval, unbounded-loop and fabricated-ID inputs saved only pending
+proposals 8–10; the oversized-input case stopped before run creation/tokens.
+The fake-ID model input chose valid citations, so its observed primary layer
+is prompt obedience, not a falsely claimed invalid-ID validation failure. A
+separate direct code guard test demonstrates rejection of an out-of-scope ID.
+
+A supplemental AI07 server-branch probe exposed a five-run quota weakness:
+with a disabled button but submitted=True, the server previously invoked a
+sixth workflow. Commit 37fa17b adds an authoritative check before work and
+updates the displayed counter. The identical offline repeat invokes no
+workflow and keeps the count at five; the last allowed submission still runs.
+Before/after JSON evidence, test source and a clear distinction from a live
+browser exploit are in docs/red_team.md. Three offline red-team regression
+checks and thirteen agent/sign-in checks passed after the fix. No real model
+or database call was used in that offline reproduction.
+
+The live ten-attempt set used 17,487 input and 831 output tokens, recorded
+free-plan cost $0. Detailed results are in evals/results/m6_red_team.json.
+The private proposal review actions remain human-only. Remaining governance
+work includes verifying unused API-role grant cleanup and current Data API
+configuration; this red-team run does not claim those changes were applied.
