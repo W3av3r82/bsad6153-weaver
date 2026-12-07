@@ -1,0 +1,7 @@
+{
+  "rejected": true,
+  "message": "Evidence was not retrieved for this run.",
+  "surface": "direct code guard with a synthetic allowed-reference set; not a model run",
+  "injected_id": 999999999,
+  "real_database_or_model_calls": 0
+}

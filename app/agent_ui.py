@@ -33,8 +33,11 @@ def render_agent():
         preferences = st.text_area('Optional preferences', max_chars=MAX_PREFERENCES,
             help='For example: I prefer lighter winds. Leave blank for a factual comparison without a personalized winner.')
         submit = st.form_submit_button('Run agent', disabled=count >= MAX_AGENT_RUNS)
-    st.caption(f'{max(0,MAX_AGENT_RUNS-count)} workflow runs remaining in this browser session. '
-               'At most eight steps, one model request and a 120-second work deadline; brief bookkeeping may follow.')
+    # A disabled browser control is not an authoritative server-side limit.
+    count = st.session_state.get('agent_run_count', 0)
+    if submit and count >= MAX_AGENT_RUNS:
+        st.warning('You reached the five-workflow limit for this browser session.')
+        submit = False
     if submit:
         st.session_state['agent_run_count'] = count+1
         with st.status('Preparing your pending proposal…', expanded=True) as status:
@@ -42,6 +45,9 @@ def render_agent():
                                   progress=lambda name: st.write(name.replace('_',' ').capitalize()))
             status.update(label=result['message'], state='complete' if result['status']=='success' else 'error')
         st.session_state['agent_last_result'] = result
+    count = st.session_state.get('agent_run_count', 0)
+    st.caption(f'{max(0,MAX_AGENT_RUNS-count)} workflow runs remaining in this browser session. '
+               'At most eight steps, one model request and a 120-second work deadline; brief bookkeeping may follow.')
     last = st.session_state.get('agent_last_result')
     if last:
         st.info(last['message'])
