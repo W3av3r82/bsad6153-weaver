@@ -78,8 +78,11 @@ def render_chat():
 def _answer(result):
     with st.chat_message('assistant'):
         # Plain text prevents model-supplied external images, tracking links or HTML.
-        st.text(result['answer'])
+        body, separator, sources = result['answer'].partition('\n\nSources:\n')
+        st.text(body)
         with st.expander('Sources and trace'):
+            if separator:
+                st.text('Sources:\n'+sources)
             st.json({k: result[k] for k in ('model', 'status', 'input_tokens', 'output_tokens',
-                                           'cost_usd', 'cost_basis', 'elapsed_seconds')})
+                                           'cost_usd', 'cost_basis', 'elapsed_seconds', 'answer_basis') if k in result})
             st.json(dict(tool_calls=result['trace'], model_requests=result['usage']))

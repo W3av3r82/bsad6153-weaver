@@ -22,6 +22,51 @@ def freshness():
 
 
 class ConversationTests(unittest.TestCase):
+    def wind_fixture(self):
+        from datetime import datetime, timedelta, timezone
+        from chat_tools import _wind_rotations, _safe
+        start=datetime(2026,12,6,13,tzinfo=timezone.utc)
+        records,summaries=[],[]
+        for town,bearings,speeds in [('Marquette',[5,360,0,352,349,346],[24.9,25.8,26.7,27.3,27.2,26.9]),
+                                    ('Elk City',[9,352,355,347,345,349],[11.5,12.9,14.8,17.5,20.2,23.4])]:
+            rows=[dict(town=town,weather_id=i,valid_at=start+timedelta(hours=i),source='fcst',
+                       wind_direction_deg=d,wind_speed_mph=s) for i,(d,s) in enumerate(zip(bearings,speeds))]
+            steps=_wind_rotations(rows)
+            records.extend([{**r,'valid_at':r['valid_at'].isoformat()} for r in rows])
+            summaries.append(dict(town=town,expected_hours=6,available_hours=6,wind_rotation_steps=steps))
+        return _safe(dict(row_count=len(records),records=records,summaries=summaries))
+
+    def test_brief_wind_summary_corrects_cross_north_math_and_time_labels(self):
+        result=self.wind_fixture()
+        trace=[dict(tool='get_town_comparison',arguments=dict(window='Sunrise to noon'),result=result)]
+        text=c.render_wind_trend('How do wind speed and direction change at each location?',trace)
+        self.assertIn('net 19° counterclockwise',text)
+        self.assertIn('net 20° counterclockwise with brief reversals',text)
+        self.assertIn('07:00 AM–12:00 PM CST',text)
+        self.assertIn('24.9 → 26.9 mph (peak 27.3)',text)
+        self.assertLess(len(text.split()),130)
+        self.assertNotIn('temperature',text.lower())
+
+    def test_wind_summary_does_not_invent_net_rotation_across_missing_hours(self):
+        result=self.wind_fixture()
+        result['summaries'][0]['wind_rotation_steps']=[]
+        text=c.render_wind_trend('How does wind change?',[
+            dict(tool='get_town_comparison',arguments=dict(window='Sunrise to noon'),result=result)])
+        self.assertIn('full direction trend unavailable',text)
+        self.assertNotIn('net 19°',text)
+        self.assertIsNone(c.render_wind_trend('Show hourly wind changes.',[]))
+
+    def test_wind_lookup_returns_code_summary_without_second_model_request(self):
+        client=MagicMock()
+        call=N(id='wind',function=N(name='get_town_comparison',arguments='{"hunt_date":"2026-12-06","window":"Sunrise to noon"}'))
+        client.chat.completions.create.return_value=response(calls=[call])
+        with patch.object(c,'run_tool',side_effect=[freshness(),self.wind_fixture()]):
+            answer=c.ask('How do wind speed and direction change at each location?',client=client)
+        self.assertEqual(client.chat.completions.create.call_count,1)
+        self.assertEqual(answer['answer_basis'],'code_wind_summary')
+        self.assertIn('net 19°',answer['answer'])
+        self.assertIn('Sources:',answer['answer'])
+
     def test_compact_context_preserves_values_ids_nulls_and_original_trace(self):
         records=[dict(weather_id=i,temperature_f=None if i==0 else 40+i,
                       source='fcst',town='Marquette') for i in range(6)]

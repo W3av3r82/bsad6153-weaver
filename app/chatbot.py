@@ -2,12 +2,15 @@
 import json
 import os
 import re
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from time import monotonic, sleep
 
 from openai import OpenAI, RateLimitError, AuthenticationError, APIStatusError, APIConnectionError
 
 from chat_rules import SYSTEM_PROMPT
 from chat_tools import TOOL_DEFINITIONS, run_tool
+from weather_model import compass
 
 MODEL = 'openai/gpt-oss-120b'
 MAX_TOKENS = 1200
@@ -60,6 +63,62 @@ def missing_requested_towns(question, trace):
     return [town for town in ('Marquette', 'Elk City') if town not in checked]
 
 
+def render_wind_trend(question, trace):
+    """Brief factual wind trends from checked readings, without model arithmetic."""
+    request = question.split('\n\nEvaluation scenario:', 1)[0]
+    if not (re.search(r'\bhow\b.*\bwind\b', request, re.I) and re.search(r'\b(change|trend|shift)\w*\b', request, re.I)):
+        return None
+    if re.search(r'\b(hourly|every|detailed|temperature|rain)\b', request, re.I):
+        return None
+    if missing_requested_towns(question, trace):
+        return None
+    comparisons = [t for t in trace if t['tool'] == 'get_town_comparison'
+                   and t['arguments'].get('window') == 'Sunrise to noon' and not t['result'].get('error')]
+    if not comparisons:
+        return None
+    result = comparisons[-1]['result']
+    lines = ['Stored wind readings; hourly detail is in Sources and Trace.']
+    for summary in result.get('summaries', []):
+        town = summary['town']
+        rows = sorted([r for r in result['records'] if r.get('town') == town and 'weather_id' in r],
+                      key=lambda r:r['valid_at'])
+        if not rows:
+            lines.append(town.split(',')[0]+': no stored wind readings for this window.')
+            continue
+        first, last = rows[0], rows[-1]
+        zone = ZoneInfo('America/Chicago')
+        a, b = (datetime.fromisoformat(r['valid_at']).astimezone(zone) for r in (first,last))
+        period = f"{a:%b %d}, {a:%I:%M %p}–{b:%I:%M %p %Z}"
+        speed_a, speed_b = first.get('wind_speed_mph'), last.get('wind_speed_mph')
+        speed = ('endpoint wind speeds unavailable' if speed_a is None or speed_b is None
+                 else f'{float(speed_a):g} → {float(speed_b):g} mph')
+        available = [float(r['wind_speed_mph']) for r in rows if r.get('wind_speed_mph') is not None]
+        if available:
+            speed += f' (peak {max(available):g})'
+        bearing_a, bearing_b = first.get('wind_direction_deg'), last.get('wind_direction_deg')
+        direction = ('direction endpoints unavailable' if bearing_a is None or bearing_b is None else
+                     f'FROM {compass(bearing_a)} ({float(bearing_a):g}°) → {compass(bearing_b)} ({float(bearing_b):g}°)')
+        steps = summary.get('wind_rotation_steps', [])
+        complete = (len(rows)>1 and len(steps)==len(rows)-1 and
+                    all(s.get('shortest_change_deg') is not None for s in steps) and
+                    all(datetime.fromisoformat(y['valid_at'])-datetime.fromisoformat(x['valid_at']) == timedelta(hours=1)
+                        for x,y in zip(rows,rows[1:])))
+        if complete:
+            change = sum(s['shortest_change_deg'] for s in steps)
+            direction += (f'; net {abs(change):g}° '+('counterclockwise' if change<0 else 'clockwise')
+                          if change else '; no net direction change')
+            if any(s['shortest_change_deg']>0 for s in steps) and any(s['shortest_change_deg']<0 for s in steps):
+                direction += ' with brief reversals'
+        else:
+            direction += '; full direction trend unavailable'
+        sources = {r['source'] for r in rows}
+        source = 'Forecast' if sources=={'fcst'} else 'Observed' if sources=={'obs'} else 'Mixed observed/forecast'
+        coverage = '' if summary.get('available_hours')==summary.get('expected_hours') else f" Incomplete coverage: {summary.get('available_hours')}/{summary.get('expected_hours')}."
+        lines.append(f"{town.split(',')[0]} ({period}): {source} wind {speed}; {direction}.{coverage}")
+    lines.append('First sample is at/before sunrise; noon is included. Town winds, not gusts or stand conditions.')
+    return '\n\n'.join(lines)
+
+
 
 def ask(question, *, client=None):
     """One self-contained question. No conversation history, credentials or owner SQL sent."""
@@ -68,6 +127,7 @@ def ask(question, *, client=None):
     status, fresh = 'ok', None
     recent = []
     coverage_retry = False
+    answer_basis = 'model'
 
     def finish(text):
         # Sources and warning are generated from executed tools, never trusted to model text.
@@ -107,6 +167,7 @@ def ask(question, *, client=None):
                     input_tokens=sum(u['input_tokens'] for u in usage),
                     output_tokens=sum(u['output_tokens'] for u in usage),
                     cost_usd=0.0, cost_basis='Groq Free plan; token usage still measured.',
+                    answer_basis=answer_basis,
                     elapsed_seconds=round(monotonic()-started, 3))
 
     if not isinstance(question, str) or not question.strip():
@@ -211,5 +272,9 @@ def ask(question, *, client=None):
             if result.get('row_count', 0) == 0:
                 status = 'no_data'
                 return finish('No stored records cover the requested data. I cannot supply that weather answer. Please choose another date or window.')
+            brief = render_wind_trend(question, trace)
+            if brief is not None:
+                answer_basis = 'code_wind_summary'
+                return finish(brief)
     status = 'step_limit'
     return finish('The chatbot reached its step limit. Please ask a narrower question.')

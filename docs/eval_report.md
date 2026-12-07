@@ -199,3 +199,38 @@ although the retrieved bearings 5 to 346 imply -19 degrees along the returned
 steps. Its individual readings and noon coverage are preserved in the capture.
 These issues are not silently corrected in the saved model answer and do not
 receive an automatic passing grade.
+
+
+## December 7 human retest review and brief wind repair
+
+Joshua graded the six revised answers: Q08 correct, Q09 correct, Q10 correct,
+Q11 partial, Q13 correct, Q14 correct. His reasons are recorded in the two
+coverage result files. The selected retests therefore have five correct and
+one partial; this is not a new full-15 accuracy score. Original grades remain
+unchanged. Q11 feedback: some accurate information, but too much to read;
+he wants a simpler decision aid rather than a long hourly narrative.
+
+The wind-trend reply now has a narrow code-rendered path after the model
+selects and executes the existing both-town sunrise/noon comparison tool.
+Code prints only endpoint speeds, peak speed, wind FROM bearings/compass
+labels, signed net change from all consecutive known steps, and brief
+reversal/coverage caveats. Local time formatting uses America/Chicago and
+actual record timestamps. Missing/ambiguous direction steps suppress a full
+net claim. Detailed/hourly or mixed-variable requests stay on the model path.
+This is a fixed factual rendering path, not an additional model claim or a
+general semantic validator. Full weather records and source IDs remain in
+the trace. The UI moves the long generated source-ID list into its existing
+Sources and trace expander, keeping ordinary answers short. Other answers
+receive a concise-default prompt instruction; that brevity remains prompt-based.
+
+The separate evals/results/m6_q11_brief.csv retest returned a code_wind_summary
+answer in 1.582 seconds with one model request. It reports Marquette net
+19 degrees counterclockwise and Elk City net 20 degrees counterclockwise
+with brief reversals, both from 07:00 AM to noon CST. Source labels remain
+forecast; no exact-sunrise measurement is invented. The current freshness
+check reported stale=false and freshness_unknown=false, so no stale warning
+was appropriate on this new attempt. Its grade is blank pending Joshua.
+Regression checks cover crossing north, local time labels, missing direction
+steps, concise output, and returning the code summary without a second model
+request. The changed chatbot/sign-in suite passed all 16 checks after the UI
+source-list change.

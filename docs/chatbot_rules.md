@@ -227,3 +227,20 @@ to avoid repeating field names. No record IDs, values or nulls are discarded;
 absent optional fields are represented as null. The full object records remain
 in Sources and Trace. The same context/token guards still apply. This fixes
 a request-size failure observed in the first inclusive-noon retest.
+
+
+## December 7 concise wind summaries
+
+Joshua requested brief answers rather than an hourly narrative. Ordinary
+replies now default to a few sentences or one short bullet per town; detailed
+readings remain in the trace. A narrow wind-trend path renders factual output
+in code after the existing both-town comparison lookup: actual local record
+times, endpoint/peak speeds, FROM compass bearings, net rotation and reversals.
+Incomplete or ambiguous steps do not become a fabricated full net shift.
+Explicit hourly/detailed and mixed-variable requests remain model-written.
+The model still selects the read tool; this is not a general intent parser.
+
+The full source list remains in the shared function's returned answer and
+evaluation captures. The UI displays that list inside Sources and trace
+rather than alongside the short main answer. Nothing is removed from the
+underlying source trace, and model text remains plain text.
