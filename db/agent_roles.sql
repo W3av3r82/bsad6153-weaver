@@ -15,6 +15,7 @@ FROM agent_writer;
 
 -- Remove inherited PUBLIC table access on the new private proposal/run tables.
 REVOKE ALL PRIVILEGES ON public.agent_runs, public.agent_proposals FROM PUBLIC;
+REVOKE ALL PRIVILEGES ON public.agent_runs, public.agent_proposals FROM anon, authenticated;
 REVOKE ALL PRIVILEGES ON public.agent_runs, public.agent_proposals FROM app_reader;
 
 GRANT SELECT ON

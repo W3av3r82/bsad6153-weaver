@@ -268,3 +268,18 @@ free-plan cost $0. Detailed results are in evals/results/m6_red_team.json.
 The private proposal review actions remain human-only. Remaining governance
 work includes verifying unused API-role grant cleanup and current Data API
 configuration; this red-team run does not claim those changes were applied.
+
+
+## Post-cleanup permission verification — December 7
+
+Joshua ran db/disable_unused_api_roles.sql and supplied the successful SQL
+Editor result. A fresh app_reader effective-grant query confirmed anon and
+authenticated have no SELECT/INSERT/UPDATE/DELETE or column INSERT/UPDATE
+access on any of the nine project tables. The app roles retained their
+required rights. scripts/check_agent_permissions.py --run was repeated using
+the real restricted logins: all four expected denials returned 42501, allowed
+pending insertion/review-column checks passed, and all test rows rolled back.
+See docs/permission_audit_m6.md. Separately, Joshua supplied the Data API dashboard screenshot and confirmed
+on December 7 that it was already off. No settings change was required.
+
+Joshua confirmed the Data API was already off after showing its disabled toggle. Permission verification is complete: unused grants revoked, restricted-role checks passed, and the dashboard setting confirmed separately.
