@@ -165,3 +165,15 @@ These are three distinct input scenarios with recorded traces. The initial
 run 4 was an assistant technical smoke test subsequently reviewed by Joshua;
 runs 5 and 6 were initiated through the local UI. This does not replace the
 required two runs of each formal agent task, which remain to do.
+
+
+## Completion update — December 7
+
+The six formal attempts are complete, with original and corrected-checker
+results preserved in m6.csv and m6_checked.csv. The annotated trace review is
+in agent_traces.md; measured M5-versus-M6 figures and human retest grades are
+in eval_report.md. All ten reviewed red-team inputs ran; red_team.md records
+the actual stopping layers and the verified server-session quota repair.
+Unused API-role grants were revoked by Joshua and independently rechecked;
+Data API was already disabled, confirmed by his dashboard screenshot. The
+agent remains a local implementation pending PR review and deployment.
