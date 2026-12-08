@@ -71,8 +71,10 @@ evaluation-checker bug, separately from system-answer failure categories.
 
 Failure classification, the common retrieval/window fix, targeted retests,
 measured comparison metrics and red-team execution are documented below.
-Before publication, complete the separate permission/governance verification,
-AI review log, pull request/deployment review and required student screencast.
+Permission verification, the AI review log, guided review and PR #11
+merge/deployment are complete. Live run 17 saved proposal 12 pending and passed
+all fourteen persistence/factual checks. The required student screencast and
+submission remain. The 7.3 student-only writing and first-time test are separate.
 Do not substitute selected retest grades for a complete new 15-answer score.
 
 ## Human review of formal proposals

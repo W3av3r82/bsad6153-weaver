@@ -114,9 +114,14 @@ that no conceivable secret encoding exists. No changes were made to the
 
 ## Publication status
 
-Code and evidence are prepared on milestone-6. Opening the draft PR does not
-merge or deploy it. Final personal source review, a live post-deployment check
-and the required 5–7 minute student screencast remain separate actions.
+Joshua approved merge/deployment after the guided review below. PR #11 merged
+on December 7 at 1984c771bb7b3ebde7f84e88ed67b35af98ec450. Fresh live sessions
+verified signed-out dashboard access, hidden private controls, sign-in, the
+brief both-town chatbot answer and agent run 17/proposal 12. All fourteen
+restricted-reader persistence/factual checks passed; the proposal remained
+pending. No Accept/Reject action was automated. The student screencast and
+submission remain; the PR body records deployment evidence. The guided review
+is not represented as an independent audit of every changed line.
 
 
 ## Guided source review after opening PR #11

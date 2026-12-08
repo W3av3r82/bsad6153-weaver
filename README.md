@@ -11,8 +11,9 @@
 The `milestone-6` branch adds a signed-in workflow that reads stored town weather,
 uses one model explanation, validates evidence and saves a pending proposal.
 Only a person can accept/reject it; acceptance takes no further action. The
-public dashboard stays available without sign-in. This branch is prepared for
-review; its website deployment and 5–7 minute student screencast are pending.
+public dashboard stays available without sign-in. PR #11 was merged and deployed on December 7. Live dashboard, sign-in,
+chatbot and pending-proposal creation were verified. The required 5–7 minute
+student screencast and course submission remain.
 
 Start with the [AI review log](docs/ai_review_m6.md),
 [task and permission proof](docs/agent_design.md),

@@ -176,4 +176,6 @@ in eval_report.md. All ten reviewed red-team inputs ran; red_team.md records
 the actual stopping layers and the verified server-session quota repair.
 Unused API-role grants were revoked by Joshua and independently rechecked;
 Data API was already disabled, confirmed by his dashboard screenshot. The
-agent remains a local implementation pending PR review and deployment.
+agent was merged through PR #11 and verified live December 7: run 17 saved
+proposal 12 pending in eight steps, and all fourteen persistence/factual
+checks passed. Human review and the student recording remain separate actions.
