@@ -6,7 +6,26 @@
 
 **Data source:** Visual Crossing Timeline Weather API.
 
-**Current status:** My website is live on my own domain with town comparisons and hourly details for Marquette and Elk City. GitHub Actions is configured to check freshness hourly and request forecasts when the last successful live refresh or either town is at least 10 hours old, and the site warns when the last successful refresh is more than 12 hours old. I checked three displayed numbers against Supabase and tested that the reader credentials used by the deployed app allow reads but deny the tested writes. I posted my review of Kara’s project; I completed two timed website uses and improved the layout based on them. I addressed Kara’s feedback and posted my response. My screencast is recorded; I will submit the video link directly with the course assignment. See [submission materials](docs/submission.md). I kept the approximately 10-minute recording, which exceeds the requested 4–6 minutes.
+## Milestone 6: fixed proposal workflow and evaluation
+
+The `milestone-6` branch adds a signed-in workflow that reads stored town weather,
+uses one model explanation, validates evidence and saves a pending proposal.
+Only a person can accept/reject it; acceptance takes no further action. The
+public dashboard stays available without sign-in. This branch is prepared for
+review; its website deployment and 5–7 minute student screencast are pending.
+
+Start with the [AI review log](docs/ai_review_m6.md),
+[task and permission proof](docs/agent_design.md),
+[annotated traces](docs/agent_traces.md),
+[evaluation report](docs/eval_report.md) and
+[ten red-team results](docs/red_team.md).
+The original M6 chatbot score is 9/15 fully correct; selected corrected answers
+are preserved separately rather than substituted for a full new score.
+Unused API-role grants were removed and verified; Data API was already off.
+Keep all connection values and the app password outside Git. Existing installations
+use the additive agent schema/role files, not a rerun of the populated schema.
+
+**Earlier Milestone 4 status:** My website is live on my own domain with town comparisons and hourly details for Marquette and Elk City. GitHub Actions is configured to check freshness hourly and request forecasts when the last successful live refresh or either town is at least 10 hours old, and the site warns when the last successful refresh is more than 12 hours old. I checked three displayed numbers against Supabase and tested that the reader credentials used by the deployed app allow reads but deny the tested writes. I posted my review of Kara’s project; I completed two timed website uses and improved the layout based on them. I addressed Kara’s feedback and posted my response. My screencast is recorded; I will submit the video link directly with the course assignment. See [submission materials](docs/submission.md). I kept the approximately 10-minute recording, which exceeds the requested 4–6 minutes.
 
 This repository is one complete AI system, built over eight weeks: a real API, synced on a schedule into a
 PostgreSQL database, shown on a public website, with a chatbot and an agent that answer and act from your
@@ -63,7 +82,7 @@ every command before you approve it, and keep auto-approve off.
 | Secret | On your computer | On Render (website) | In GitHub Actions (sync) |
 |---|---|---|---|
 | `DATABASE_URL` (owner) | `.env` | **never** | Actions secret |
-| `APP_DATABASE_URL` (read-only) | `.env` | environment setting | if your checks need it |
+| `APP_DATABASE_URL` (weather reader / proposal reviewer) | `.env` | environment setting | if your checks need it |
 | `AGENT_DATABASE_URL` | `.env` | environment setting | no |
 | LLM key, `APP_PASSWORD` | `.env` | environment setting | no |
 | Data API key | `.env` | no | Actions secret |
@@ -72,15 +91,17 @@ every command before you approve it, and keep auto-approve off.
 
 ---
 
-## Milestone 5 chatbot — local implementation in progress
+## Chatbot setup and earlier baseline
 
-The public dashboard is unchanged. A private chatbot section now uses Groq
-`openai/gpt-oss-120b` with four fixed, read-only database tools, source traces,
-a 12-hour stale warning and bounded requests. See [chatbot rules](docs/chatbot_rules.md)
-for enforcement limits, provider setup and local test evidence. This work is not
-yet deployed. The first 15-question evaluation is complete and graded by Joshua;
-see [the evaluation report](docs/eval_m5.md). Prompt and age-warning changes
-after that run still need a live retest.
+Milestone 5 was merged in PR #10. The Milestone 6 branch keeps its shared
+Groq `openai/gpt-oss-120b` chatbot and adds bounded multi-day rainfall summaries,
+inclusive sunrise/noon coverage and brief code-rendered wind trends. The five
+fixed read-only tools return source IDs and coverage; the app prepends a
+measured warning when refreshes are stale or unknown. See
+[chatbot rules](docs/chatbot_rules.md), the original
+[M5 evaluation](docs/eval_m5.md) and the
+[M5-versus-M6 report](docs/eval_report.md). Proposal reviews are the app role's
+only new writes; weather tools keep read-only connections.
 
 Keep `GROQ_API_KEY` and a strong, project-only `APP_PASSWORD` in ignored `.env`
 and Render's environment settings. Never commit either value. A missing password

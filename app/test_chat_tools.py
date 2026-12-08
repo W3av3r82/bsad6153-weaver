@@ -7,15 +7,80 @@ import chat_tools as t
 
 
 class ChatToolTests(unittest.TestCase):
+    def test_multi_day_rainfall_bounds_and_missingness(self):
+        conn = MagicMock()
+        conn.__enter__.return_value = conn
+        conn.execute.return_value.fetchall.return_value = [dict(
+            location_id=1, expected_hours=72, available_hours=71,
+            missing_hours=1, missing_amounts=1, observed_hours=1,
+            forecast_hours=70, observed_inches=None, predicted_inches=0.25,
+            weather_ids=[7, 8])]
+        with patch.object(t, '_reader', return_value=conn):
+            result = t.get_rainfall_summary('Marquette', '2026-12-06T07:34:55-06:00', 72)
+        self.assertEqual(result['bin_start'], '2026-12-03T13:00:00+00:00')
+        self.assertEqual(result['bin_end_exclusive'], '2026-12-06T13:00:00+00:00')
+        row = result['records'][0]
+        self.assertFalse(row['rain_complete'])
+        self.assertIsNone(row['observed_inches'])
+        self.assertEqual(row['predicted_inches'], 0.25)
+        self.assertEqual(row['weather_ids'], [7, 8])
+        self.assertEqual(conn.execute.call_args.args[1][2], t.TOWNS[0])
+
+    def test_rainfall_summary_invalid_bounds_never_query(self):
+        with patch.object(t, '_reader') as reader:
+            for hours in (0, 169, True, 72.5, '72'):
+                self.assertIn('error', t.run_tool('get_rainfall_summary', dict(
+                    town='Marquette', end='2026-12-06T07:34:55-06:00', hours=hours)))
+            self.assertIn('error', t.run_tool('get_rainfall_summary', dict(
+                town='Marquette', end='2026-12-06T07:34:55', hours=72)))
+            reader.assert_not_called()
+
     def test_sunrise_comparison_does_not_use_website_buffer(self):
         from datetime import date
         sunrise = datetime(2026, 12, 6, 13, 23, 46, tzinfo=timezone.utc)
         astronomy = dict(sunrise_at=sunrise, timezone='America/Chicago')
         first, end = t._comparison_bounds(date(2026, 12, 6), 'Sunrise to noon', astronomy)
-        self.assertEqual(first.hour, 14)  # 08:00 local, after actual sunrise
-        self.assertEqual(end.hour, 18)  # noon local
+        self.assertEqual(first.hour, 13)  # 07:00 local, at/before actual sunrise
+        self.assertEqual(end.hour, 19)  # exclusive 13:00 includes noon reading
         website_start, _ = t._comparison_bounds(date(2026, 12, 6), 'Morning', astronomy)
         self.assertEqual(website_start, sunrise-timedelta(minutes=30))
+
+    def test_both_town_comparison_includes_noon_but_excludes_its_rain(self):
+        conn = MagicMock()
+        conn.__enter__.return_value = conn
+        sunrise = datetime(2026, 12, 6, 13, 34, tzinfo=timezone.utc)
+        astronomy = dict(day_id=2, location_id=1, sunrise_at=sunrise,
+                         sunset_at=sunrise+timedelta(hours=10), timezone='America/Chicago')
+        conn.execute.return_value.fetchall.return_value = [astronomy]
+        def hours(*args):
+            return [dict(weather_id=i,location_id=1,valid_at=sunrise.replace(minute=0)+timedelta(hours=i),
+                source='fcst',temperature_f=50-i,wind_speed_mph=10+i,wind_direction_deg=0,
+                precipitation_in=10 if i==5 else 1,precipitation_probability_pct=50) for i in range(6)]
+        with patch.object(t, '_reader', return_value=conn), patch.object(t, '_hour_records', side_effect=hours):
+            result = t.get_town_comparison('2026-12-06','Sunrise to noon')
+        for s in result['summaries']:
+            self.assertEqual(s['expected_hours'],6)
+            self.assertEqual(s['available_hours'],6)
+            self.assertTrue(s['endpoint_available'])
+            self.assertEqual(s['available_rain_sum_in'],5)
+            self.assertEqual(s['reading_changes']['temperature_f']['change'],-5)
+        self.assertEqual(sum(r.get('noon_endpoint',False) for r in result['records']),2)
+
+    def test_event_comparison_checks_both_towns_and_keeps_missing_endpoint_unknown(self):
+        conn = MagicMock()
+        conn.__enter__.return_value = conn
+        start=datetime(2026,12,6,13,tzinfo=timezone.utc)
+        astronomy=dict(day_id=2,location_id=1,sunrise_at=start+timedelta(minutes=34),
+                       sunset_at=start+timedelta(hours=10,minutes=10),timezone='America/Chicago')
+        conn.execute.return_value.fetchall.return_value=[astronomy]
+        row=dict(weather_id=1,location_id=1,valid_at=start,source='fcst',temperature_f=50,
+                 wind_speed_mph=10,wind_direction_deg=0,precipitation_in=None,precipitation_probability_pct=50)
+        with patch.object(t,'_reader',return_value=conn), patch.object(t,'_hour_records',return_value=[row]) as lookup:
+            result=t.get_town_comparison('2026-12-06','Near sunrise and sunset')
+        self.assertEqual(lookup.call_count,2)
+        for s in result['summaries']:
+            self.assertEqual(s['missing_hours'],1)
+            self.assertEqual(s['reading_changes'],{})
 
     def test_rotation_across_north_and_missing_hour(self):
         start = datetime(2026, 12, 6, tzinfo=timezone.utc)

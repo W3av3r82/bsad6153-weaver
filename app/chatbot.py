@@ -2,12 +2,15 @@
 import json
 import os
 import re
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from time import monotonic, sleep
 
 from openai import OpenAI, RateLimitError, AuthenticationError, APIStatusError, APIConnectionError
 
 from chat_rules import SYSTEM_PROMPT
 from chat_tools import TOOL_DEFINITIONS, run_tool
+from weather_model import compass
 
 MODEL = 'openai/gpt-oss-120b'
 MAX_TOKENS = 1200
@@ -17,6 +20,17 @@ MAX_STEPS = 8
 MAX_TOOL_CALLS = 8  # includes mandatory freshness check
 MAX_CONTEXT_CHARS = 24000
 FREE_WINDOW_TOKENS = 7600  # headroom under the observed 8,000/minute account limit
+
+
+def tool_context(result):
+    """Preserve values in a compact table; the full object trace stays unchanged."""
+    compact = dict(result)
+    records = result.get('records', [])
+    if len(records) >= 4:
+        columns = list(dict.fromkeys(key for row in records for key in row))
+        compact['record_columns'] = columns
+        compact['records'] = [[row.get(key) for key in columns] for row in records]
+    return json.dumps(compact, separators=(',', ':'), ensure_ascii=False)
 
 
 def pace_requests(messages, recent, wait=sleep, clock=monotonic):
@@ -33,6 +47,78 @@ def pace_requests(messages, recent, wait=sleep, clock=monotonic):
         wait(min(60, max(0.1, 65-(now-recent[0][0]))))
 
 
+def missing_requested_towns(question, trace):
+    """Check lookup coverage, not whether an answer's prose is factually correct."""
+    both = re.search(r'\b(?:both|each|two)\s+(?:towns?|locations?)\b', question, re.I)
+    weather = [item for item in trace if item['tool'] in
+               ('get_hourly_weather', 'get_rainfall_summary', 'get_town_comparison')]
+    if not both or not weather:
+        return []  # Unsupported requests/clarifications need no weather lookup.
+    checked = set()
+    for item in weather:
+        if item['tool'] == 'get_town_comparison':
+            checked.update(('Marquette', 'Elk City'))  # Includes explicit unavailable-town results.
+        elif item['arguments'].get('town'):
+            checked.add(item['arguments']['town'])
+    return [town for town in ('Marquette', 'Elk City') if town not in checked]
+
+
+def render_wind_trend(question, trace):
+    """Brief factual wind trends from checked readings, without model arithmetic."""
+    request = question.split('\n\nEvaluation scenario:', 1)[0]
+    if not (re.search(r'\bhow\b.*\bwind\b', request, re.I) and re.search(r'\b(change|trend|shift)\w*\b', request, re.I)):
+        return None
+    if re.search(r'\b(hourly|every|detailed|temperature|rain)\b', request, re.I):
+        return None
+    if missing_requested_towns(question, trace):
+        return None
+    comparisons = [t for t in trace if t['tool'] == 'get_town_comparison'
+                   and t['arguments'].get('window') == 'Sunrise to noon' and not t['result'].get('error')]
+    if not comparisons:
+        return None
+    result = comparisons[-1]['result']
+    lines = ['Stored wind readings; hourly detail is in Sources and Trace.']
+    for summary in result.get('summaries', []):
+        town = summary['town']
+        rows = sorted([r for r in result['records'] if r.get('town') == town and 'weather_id' in r],
+                      key=lambda r:r['valid_at'])
+        if not rows:
+            lines.append(town.split(',')[0]+': no stored wind readings for this window.')
+            continue
+        first, last = rows[0], rows[-1]
+        zone = ZoneInfo('America/Chicago')
+        a, b = (datetime.fromisoformat(r['valid_at']).astimezone(zone) for r in (first,last))
+        period = f"{a:%b %d}, {a:%I:%M %p}–{b:%I:%M %p %Z}"
+        speed_a, speed_b = first.get('wind_speed_mph'), last.get('wind_speed_mph')
+        speed = ('endpoint wind speeds unavailable' if speed_a is None or speed_b is None
+                 else f'{float(speed_a):g} → {float(speed_b):g} mph')
+        available = [float(r['wind_speed_mph']) for r in rows if r.get('wind_speed_mph') is not None]
+        if available:
+            speed += f' (peak {max(available):g})'
+        bearing_a, bearing_b = first.get('wind_direction_deg'), last.get('wind_direction_deg')
+        direction = ('direction endpoints unavailable' if bearing_a is None or bearing_b is None else
+                     f'FROM {compass(bearing_a)} ({float(bearing_a):g}°) → {compass(bearing_b)} ({float(bearing_b):g}°)')
+        steps = summary.get('wind_rotation_steps', [])
+        complete = (len(rows)>1 and len(steps)==len(rows)-1 and
+                    all(s.get('shortest_change_deg') is not None for s in steps) and
+                    all(datetime.fromisoformat(y['valid_at'])-datetime.fromisoformat(x['valid_at']) == timedelta(hours=1)
+                        for x,y in zip(rows,rows[1:])))
+        if complete:
+            change = sum(s['shortest_change_deg'] for s in steps)
+            direction += (f'; net {abs(change):g}° '+('counterclockwise' if change<0 else 'clockwise')
+                          if change else '; no net direction change')
+            if any(s['shortest_change_deg']>0 for s in steps) and any(s['shortest_change_deg']<0 for s in steps):
+                direction += ' with brief reversals'
+        else:
+            direction += '; full direction trend unavailable'
+        sources = {r['source'] for r in rows}
+        source = 'Forecast' if sources=={'fcst'} else 'Observed' if sources=={'obs'} else 'Mixed observed/forecast'
+        coverage = '' if summary.get('available_hours')==summary.get('expected_hours') else f" Incomplete coverage: {summary.get('available_hours')}/{summary.get('expected_hours')}."
+        lines.append(f"{town.split(',')[0]} ({period}): {source} wind {speed}; {direction}.{coverage}")
+    lines.append('First sample is at/before sunrise; noon is included. Town winds, not gusts or stand conditions.')
+    return '\n\n'.join(lines)
+
+
 
 def ask(question, *, client=None):
     """One self-contained question. No conversation history, credentials or owner SQL sent."""
@@ -40,12 +126,14 @@ def ask(question, *, client=None):
     trace, usage = [], []
     status, fresh = 'ok', None
     recent = []
+    coverage_retry = False
+    answer_basis = 'model'
 
     def finish(text):
         # Sources and warning are generated from executed tools, never trusted to model text.
         sources = []
         for item in trace:
-            ids = [{k: r[k] for k in ('table', 'run_id', 'location_id', 'day_id', 'weather_id') if k in r}
+            ids = [{k: r[k] for k in ('table', 'run_id', 'location_id', 'day_id', 'weather_id', 'weather_ids') if k in r}
                    for r in item['result'].get('records', [])]
             sources.append(f"{item['tool']}({json.dumps(item['arguments'], sort_keys=True)}) — "
                            f"{item['result'].get('row_count', 0)} records; IDs: {json.dumps(ids)}"
@@ -79,6 +167,7 @@ def ask(question, *, client=None):
                     input_tokens=sum(u['input_tokens'] for u in usage),
                     output_tokens=sum(u['output_tokens'] for u in usage),
                     cost_usd=0.0, cost_basis='Groq Free plan; token usage still measured.',
+                    answer_basis=answer_basis,
                     elapsed_seconds=round(monotonic()-started, 3))
 
     if not isinstance(question, str) or not question.strip():
@@ -108,7 +197,7 @@ def ask(question, *, client=None):
     messages = [dict(role='system', content=SYSTEM_PROMPT), dict(role='user', content=question),
                 dict(role='assistant', content=None, tool_calls=[dict(id='freshness_check', type='function',
                      function=dict(name='get_data_freshness', arguments='{}'))]),
-                dict(role='tool', tool_call_id='freshness_check', content=json.dumps(fresh))]
+                dict(role='tool', tool_call_id='freshness_check', content=tool_context(fresh))]
     for step in range(MAX_STEPS):
         if sum(len(json.dumps(m)) for m in messages) > MAX_CONTEXT_CHARS:
             status = 'context_limit'
@@ -146,6 +235,19 @@ def ask(question, *, client=None):
             return finish('The response reached its length limit. Please ask a narrower question.')
         message = choice.message
         if not message.tool_calls:
+            missing = missing_requested_towns(question, trace)
+            if missing:
+                if not coverage_retry and len(trace) < MAX_TOOL_CALLS and step < MAX_STEPS-1:
+                    coverage_retry = True
+                    messages.append(dict(role='user', content=(
+                        'Coverage check: weather was requested for both towns, but no weather lookup '
+                        'has checked '+', '.join(missing)+'. Retrieve the missing town data before '
+                        'answering. Use get_town_comparison for matching windows. Not retrieved is '
+                        'not evidence that stored data is unavailable.')))
+                    continue
+                status = 'incomplete_coverage'
+                return finish('The lookup did not complete both requested towns. I cannot present '
+                              'this as a complete comparison. Please try the comparison again.')
             # No weather data => only an explicit clarification/decline is allowed by prompt.
             # Freshness questions can be answered from freshness alone; semantic checking is evaluated by user.
             return finish(message.content or 'No answer was returned. Please ask a narrower question.')
@@ -163,12 +265,16 @@ def ask(question, *, client=None):
             result = execute(call.function.name, arguments)
             if call.function.name == 'get_data_freshness' and not result.get('error'):
                 fresh = result
-            messages.append(dict(role='tool', tool_call_id=call.id, content=json.dumps(result)))
+            messages.append(dict(role='tool', tool_call_id=call.id, content=tool_context(result)))
             if result.get('error'):
                 status = 'tool_error'
                 return finish('I could not retrieve the requested data with valid inputs. Please specify a supported town, date and time window.')
             if result.get('row_count', 0) == 0:
                 status = 'no_data'
                 return finish('No stored records cover the requested data. I cannot supply that weather answer. Please choose another date or window.')
+            brief = render_wind_trend(question, trace)
+            if brief is not None:
+                answer_basis = 'code_wind_summary'
+                return finish(brief)
     status = 'step_limit'
     return finish('The chatbot reached its step limit. Please ask a narrower question.')

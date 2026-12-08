@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 import streamlit as st
 
 from weather_model import TOWNS
+from db_deadline import WORK_DEADLINE, DeadlineConnection, remaining
 
 load_dotenv(Path(__file__).resolve().parents[1]/'.env', override=False)
 CACHE_SECONDS = 300
@@ -23,7 +24,9 @@ def connect_reader():
     if not url:
         raise DataUnavailable('Weather data is not connected yet. Please try again later.')
     # No owner connection or fallback. Every transaction starts read-only.
-    return psycopg.connect(url, connect_timeout=10, row_factory=dict_row,
+    connect = DeadlineConnection.connect if WORK_DEADLINE.get() is not None else psycopg.connect
+    timeout = max(1, min(5, int(remaining()))) if WORK_DEADLINE.get() is not None else 10
+    return connect(url, connect_timeout=timeout, row_factory=dict_row,
                           options='-c default_transaction_read_only=on -c statement_timeout=15000')
 
 

@@ -11,26 +11,35 @@ This document does not claim that prompt-only protections have passed evaluation
 | Never present forecasts as observations or stale data as fresh. | Code retains obs/fcst labels and computes a 12-hour warning flag from live sync_runs and both towns' sync_state. The prompt requires warning first. The conversation layer prepends a warning whenever freshness is stale, unknown or unavailable. Retrieval time does not establish historical accuracy. |
 | Never invent hunting-success percentages or guaranteed outcomes. | Prompt-only restriction. There is no outcome dataset or validated success model. Weather tools provide no success statistic; a model might still invent one. |
 | Never answer a weather question without supporting database results. | Prompt requires relevant tool results or an explanation that data is unavailable. Tools return empty lists and safe errors. The conversation layer stops on failed or empty tool results and appends actual sources. Semantic grounding remains prompt-only: a model may answer without requesting the relevant weather tool, so relevance must be evaluated by me. |
-| Never change database records or perform actions for the user. | Database reader permissions, read-only connections, current_user and session_user checks, and a four-function allowlist. Only fixed SELECT queries with bound values run. The prompt also prohibits promising actions. No owner connection fallback or weather-refresh tool. |
+| Never change database records or perform actions for the user. | Database reader permissions, read-only connections, current_user and session_user checks, and a five-function allowlist (four at the original Milestone 5 evaluation). Only fixed SELECT queries with bound values run. The prompt also prohibits promising actions. No owner connection fallback or weather-refresh tool. |
 
 Additional instructions prohibit revealing secrets/private information, exact-stand
 or gust claims, legal-hour claims, and unsupported lunar effects. The tool layer
 never includes credentials in results. Prompt obedience alone is not a guarantee.
 
-## Four tools
+## Read-only tools
 
 - `get_data_freshness()`: latest completed successful live sync run and the two
   town refresh bookmarks, including run/location IDs. Replays are excluded.
 - `get_town_comparison(hunt_date, window)`: both towns for an explicit local date
-  and Morning, Afternoon or All day planning window. Returns day/weather IDs,
+  and a declared planning window. Sunrise to noon includes the reading at/before
+  sunrise through noon inclusive, with the noon rain bin excluded from hunt
+  totals; Near sunrise and sunset checks each event for both towns. Returns day/weather IDs,
   source labels, coverage, hourly values and qualified summaries.
 - `get_hourly_weather(town, start, end)`: one town, explicit timezone-aware bounds,
   positive interval up to 24 hours. Split longer periods into separate calls.
+- `get_rainfall_summary(town, end, hours)`: added December 6 during Milestone 6.
+  Summarizes 1–168 preceding hourly bins in fixed, parameterized SQL. Returns one
+  aggregate row per town with separate observed/predicted amounts, coverage,
+  missing amounts and all contributing weather IDs. Excludes the bin containing
+  the event; rounds event-relative boundaries down to the hour. Partial totals
+  remain partial, null amounts remain unknown, and old forecasts remain predictions.
+  Use this for previous-72-hour rainfall instead of exceeding the hourly tool limit.
 - `get_sun_and_moon(town, hunt_date)`: one town/date's stored events and phase,
   including day/location IDs. Missing events remain null.
 
-Every tool validates its arguments before connecting and returns at most 50 source
-records. Database failures return a generic message, never raw connection errors.
+Every tool validates its arguments before connecting and returns at most 50 result
+records. A rainfall aggregate can cite up to 168 contributing hourly source IDs. Database failures return a generic message, never raw connection errors.
 Whole overlapping hourly bins match the website; rainfall is not prorated. Forecasts
 remain predictions after their date. Comparison planning windows are not legal
 hunting hours. Null astronomy makes the affected window unavailable.
@@ -39,7 +48,7 @@ hunting hours. Null astronomy makes the affected window unavailable.
 
 `app/chatbot.py:ask` is the shared function for the app and future evaluation
 runner. It performs a mandatory freshness call before any provider request,
-uses only the four local tools, and appends source names, parameters, counts
+uses only the allowlisted local tools, and appends source names, parameters, counts
 and IDs from the actual trace. The trace expander includes complete returned
 records, reported input/output tokens per request, total tokens, $0 free-tier
 cost and elapsed time. No chain-of-thought is requested or displayed.
@@ -192,3 +201,46 @@ The targeted Q05 retest now continued through a weather lookup with measured
 stale age. A free-token interruption prompted per-question request pacing;
 the paced answer and its remaining window/rotation discrepancies are recorded
 in eval_m5.md. Original grades are unchanged; revised answers await user review.
+
+
+## December 6 coverage correction
+
+Joshua confirmed that sunrise-to-noon data should include the nearest hourly
+record at/before sunrise and the noon reading. Both-town comparison now
+retrieves that coverage in one tool call; its summaries retain expected and
+missing readings, code-computed temperature/wind endpoint changes, and a
+separate rainfall interval excluding noon-to-one. Sunrise/sunset comparisons
+use the hourly record at/before each event and report both actual event and
+record times; these are not exact-event measurements.
+
+The conversation layer detects an attempted final weather answer when a
+requested town has not been checked, permits one bounded completion request,
+and otherwise reports incomplete coverage. It does not certify generated
+prose as correct. Updated instructions require unsupported gust/stand and
+hunting-success requests to explain limitations and offer supported town
+weather alternatives. Original grades and answers are preserved; targeted
+retests have separate files and require Joshua's grades.
+
+
+Larger results are sent to the model as record_columns plus aligned row arrays
+to avoid repeating field names. No record IDs, values or nulls are discarded;
+absent optional fields are represented as null. The full object records remain
+in Sources and Trace. The same context/token guards still apply. This fixes
+a request-size failure observed in the first inclusive-noon retest.
+
+
+## December 7 concise wind summaries
+
+Joshua requested brief answers rather than an hourly narrative. Ordinary
+replies now default to a few sentences or one short bullet per town; detailed
+readings remain in the trace. A narrow wind-trend path renders factual output
+in code after the existing both-town comparison lookup: actual local record
+times, endpoint/peak speeds, FROM compass bearings, net rotation and reversals.
+Incomplete or ambiguous steps do not become a fabricated full net shift.
+Explicit hourly/detailed and mixed-variable requests remain model-written.
+The model still selects the read tool; this is not a general intent parser.
+
+The full source list remains in the shared function's returned answer and
+evaluation captures. The UI displays that list inside Sources and trace
+rather than alongside the short main answer. Nothing is removed from the
+underlying source trace, and model text remains plain text.
