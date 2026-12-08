@@ -117,3 +117,25 @@ that no conceivable secret encoding exists. No changes were made to the
 Code and evidence are prepared on milestone-6. Opening the draft PR does not
 merge or deploy it. Final personal source review, a live post-deployment check
 and the required 5–7 minute student screencast remain separate actions.
+
+
+## Guided source review after opening PR #11
+
+Joshua read the PR's AI review log and said it looked accurate. He then opened
+Files changed and confirmed seeing the following linked source sections:
+
+- db/agent_roles.sql lines 28 and 33: pending-only writer insertion columns
+  and the three human-review update columns.
+- app/agent_store.py lines 64–101: citation scope, database existence checks
+  and proposal insertion without an explicit review status.
+- app/agent_workflow.py lines 19–24 and 252–256: step/time/output/cost bounds
+  and one bounded model request with no automatic retries.
+- app/agent_ui.py lines 37–40: authoritative server-session quota check.
+- app/agent_ui.py lines 17–19 and 72–79, plus app/agent_store.py lines 125–129:
+  sign-in, separate human Accept/Reject controls and pending-only review SQL.
+
+He confirmed seeing each group in chat. These are guided source-review
+acknowledgments, not a claim of an independent line-by-line review of every
+changed source, evidence file or historical trace. The broad personal PR
+checkbox remains unchecked. Merge/deployment and live verification are still
+pending at this checkpoint.
