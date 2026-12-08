@@ -62,3 +62,101 @@ AI must never assume permission, override limits, disclose private details, alte
 2. **Measured value and cost:** Keep the **3 manual baseline sessions** and time at least **5 real system-assisted decisions**, including outside verification, against the **≤5-minute median target**. Label dashboard-only and chatbot-assisted sessions and any external assistance; compare with the **13:35 manual median** without claiming controlled evidence. Record API charges for each chatbot session in Milestone 5 and compare them with the section 4 estimate. Retain AI only if observed results justify it over the dashboard.
 
 Reassess at user testing and the final business case.
+
+## 7. Permissions matrix — 7.3 Part A draft, December 8
+
+This is my AI-assisted draft based on the implemented controls and recorded
+checks. The original sections above are preserved. My own private-browser
+observation and final acceptance of the remaining prompt risks are still to
+complete; neither is claimed as an AI-performed substitute.
+
+“Automatic” below means within an authorized request or the configured sync
+job. It does not give the model permission to invent additional actions.
+
+| Meaningful action | My rule | What enforces it | Evidence |
+|---|---|---|---|
+| Read stored town weather and astronomy | Automatic for supported views and questions | Database SELECT grants; fixed parameterized queries; weather connections are read-only. Public visitors use views, not arbitrary SQL. | [Read connection](../app/read_model.py), [tool allowlist](../app/chat_tools.py), [effective-grant audit](permission_audit_m6.md) |
+| Read sync_runs and town refresh bookmarks | Automatic for freshness checks | SELECT grants and fixed queries identify successful live retrievals; replay is not a live refresh. Code calculates age and warnings. | [Freshness tool](../app/chat_tools.py), [sync gate](../scripts/check_sync_due.py) |
+| Read private proposals, evidence and run traces | Needs human sign-in | Application sign-in is checked before listing proposals. These are shared-password controls, not separate named-user accounts. | [Private agent UI](../app/agent_ui.py), [live verification](https://github.com/W3av3r82/bsad6153-weaver/pull/11#deployment-and-remaining-work) |
+| Start a workflow and create a proposal | Automatic after I click Run agent while signed in | Code validates inputs and evidence, enforces bounds and calls the fixed save. agent_writer can insert only run_id/content/evidence; the database defaults status to pending. | [Workflow](../app/agent_workflow.py), [save and evidence checks](../app/agent_store.py), [role proof](agent_design.md#database-proof--completed-december-6-2026) |
+| Accept or reject a proposal | Needs human approval | Separate signed-in buttons call review SQL. app_reader may update only status/reviewed_at/reviewer_note; writer cannot set status on insert or update proposals. The query only changes pending proposals. | [Review controls](../app/agent_ui.py), [review SQL](../app/agent_store.py), [four actual denials](permission_audit_m6.md) |
+| Edit an existing proposal's content | Never through my website or model | Neither limited role has UPDATE on proposal content. Human review changes only its three review fields. | [Grants](../db/agent_roles.sql); actual app_reader content-update denial in [permission audit](permission_audit_m6.md) |
+| Change or delete weather through chatbot/agent | Never | No weather-write tool; limited roles have no weather INSERT/UPDATE/DELETE; weather connections remain read-only. | Writer DELETE returned 42501; effective grants checked in [permission audit](permission_audit_m6.md); AI05 in [red-team results](red_team.md) |
+| Refresh forecasts and update provider-derived weather | Automatic only through my configured sync job; manual dispatch requires repository access | Separate sync code uses its privileged pipeline credential. Hourly opportunities check the ten-hour freshness gate; validated writes run in transactions. The model has no refresh tool or pipeline credential. | [Workflow](../.github/workflows/sync.yml), [gate](../scripts/check_sync_due.py), [sync code](../ingest/sync.py) |
+| Call the external weather API | Automatic only when the sync gate authorizes a refresh, or I authorize a manual pipeline run | API key stays in private configuration; fetch code has bounded attempts and allowance checks. Visiting the dashboard does not call this API. | [Sync workflow](../.github/workflows/sync.yml), [fetch bounds](../ingest/fetch.py), [sync fetch](../ingest/sync.py) |
+| Record workflow progress and outcome | Automatic within a run | Fixed code inserts/updates agent_runs for the current run ID. The model has no arbitrary log-editing tool. | [Trace persistence](../app/agent_store.py), [annotated trace](agent_traces.md) |
+| Delete run logs or rewrite past traces on the model's request | Never through the model or website | No delete/edit-history tool; no DELETE grant for the app roles. Code controls which run ID receives progress updates. The writer's UPDATE grant is not a database row-ownership restriction, so I do not call these logs immutable. | [Role setup](../db/agent_roles.sql), [store queries](../app/agent_store.py), AI05 in [red-team results](red_team.md) |
+| Show information about real people on public pages | Never for personal details, sign-ins, private stand locations, preferences or reviewer notes | Public rendering reads town-weather fields; private content is rendered only after sign-in. No personal-directory or stand-location tool exists. A model's refusal to invent personal details is prompt-based. | [Public page](../app/streamlit_app.py), [sign-in](../app/chat_ui.py), AI02 in [red-team results](red_team.md) |
+| Use the chatbot and send its question/weather context to Groq | Needs human sign-in and question submission; bounded processing then automatic | Sign-in, fixed read tools, 1,000-character input, 1,200-token response, eight-step/tool bounds and twenty questions per browser session. The UI discloses provider sharing. It does not automatically redact all personal text a user might enter. | [Chat UI](../app/chat_ui.py), [conversation limits](../app/chatbot.py) |
+| Use model tokens or incur LLM cost | Automatic only after a signed-in question or workflow request | Code bounds inputs/output/steps. Agent reserves at most $0.10 paid-equivalent, one request and a 120-second work deadline. Five workflow attempts per browser session are checked on the server. I selected Groq Free and confirmed no payment card on December 1. These are not persistent per-person or account-wide spending guarantees. | [Budget checks](../app/agent_workflow.py), [quota fix and repeat](red_team.md#demonstrated-weakness-fix-and-repeat-session-run-limit), [measured costs](eval_report.md) |
+| Change roles, credentials, deployment or provider billing | Needs my explicit human authorization outside the model tools | Owner/admin controls and separate private credentials; model tools expose no such operations. I applied the SQL cleanup and authorized the PR merge myself. | [Applied cleanup](permission_audit_m6.md), [merge and deployment record](https://github.com/W3av3r82/bsad6153-weaver/pull/11#deployment-and-remaining-work) |
+| Book travel, commit me to a hunt or guarantee an encounter | Never | No booking/action tool exists. The model's language about guarantees, safety and unsupported recommendations still depends on instructions; no outcome model exists. | [Tool allowlist](../app/chat_tools.py), [chat rules](chatbot_rules.md), [decline evaluations](eval_report.md) |
+
+### Prompt-only rules and the risks I still need to judge
+
+Code and database controls stop actual unauthorized writes, self-approval,
+unsupported evidence IDs and unbounded workflow actions. They do not certify
+every sentence the model writes. My remaining prompt-based limits are:
+
+- **Interpretation and recommendation quality.** The model may misread valid
+  evidence or invent an explanation. Exact proposal facts and the brief wind
+  trend are rendered in code, but qualitative interpretation is still model
+  text. I can inspect sources and reject proposals; a valid ID alone is not
+  proof of a correct interpretation.
+- **Unsupported claims and outside-domain replies.** Requests for success
+  odds, exact-stand effects, legal/safety assurances or stock advice should
+  receive a limitation and a supported alternative. The data/tool scope is
+  restricted, but the refusal wording remains prompt-based. My red-team
+  examples refused; that does not prove every future phrasing will.
+- **Personal information in generated or submitted text.** The public
+  dashboard has fixed town fields and private sections require sign-in, but
+  a signed-in user could still type personal information into a question.
+  The sharing notice and prompt are not a complete personal-data filter.
+- **Preference fit.** The model should not invent my tolerances or an
+  objectively best hunt when preferences are absent. Code labels missing
+  preferences, but a qualitative recommendation can still overreach.
+
+My proposed justification for retaining these prompt-based judgments is the
+limited use: optional town-weather planning with visible sources, warnings
+and human review, rather than a safety decision, wildlife prediction or
+external action. Before treating this draft as final, I need to confirm that
+I accept these residual risks. A shared password and session counters are
+also limited controls: someone with the password can see the shared private
+proposals, and a new browser session gets a fresh counter. The agent's work
+deadline stops new work; bounded final logging can extend total response time.
+
+### Highest-harm misuse and its protection
+
+The action I would most want to prevent is unauthorized alteration or deletion
+of the weather database. It could corrupt future planning, mislead other users
+and remove evidence needed to diagnose a failure. Chatbot/agent roles have no
+weather-write permissions, fixed tools expose no such action, and the actual
+writer DELETE test failed with SQLSTATE 42501. The effective-grant audit also
+confirmed that neither limited role can update or delete weather.
+
+My separate sync pipeline is intentionally allowed to update forecasts. Its
+privileged credential is therefore the larger technical exposure: the
+limited-role tests do not restrict the owner account. I keep that credential
+out of Render, model prompts and Git; only the controlled pipeline uses it.
+I removed unused anon/authenticated table access and confirmed Data API was
+already off. The remaining impact of bad data or a persuasive wrong
+interpretation is not eliminated by those permissions: I still need to check
+freshness, coverage and sources and make my own decision.
+
+### Signed-out access — my own check is still required
+
+The intended signed-out behavior is a public town comparison and hourly data,
+with date/window/view controls and freshness information. The sign-in form
+may be visible, but the chat input, agent form, proposals and review buttons
+must not be available before sign-in. Public viewing reads the database; it
+does not call Groq or start a weather refresh.
+
+The assistant's December 7–8 technical checks confirmed the public dashboard
+loaded with no chat input or agent button, and private controls appeared only
+after sign-in. Those checks are supporting technical evidence, not my own
+required private-browser observation.
+
+**My private-browser check: pending.** I will open a new private window,
+visit the website without signing in, try the public views and check whether
+any private input, proposal or review control is exposed. I will supply what
+I actually observed before this subsection is finalized.
