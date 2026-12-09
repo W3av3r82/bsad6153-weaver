@@ -205,3 +205,16 @@ I could use both the town comparison and hourly-detail views without signing
 in. This matched the intended public/private access split. The screenshot
 and my confirmation support this observation; no timing or extra test result
 is inferred.
+
+## 8. 8. What my usage log shows
+2026-10-28	Which day to hunt this weekend	Several weather apps, lunar cycle website, sunrise sunset site	14 min, 7 seconds	847	Not recorded	4/5
+2026-11-28	Compare Marquette and Elk City for a December 2 hunt	Manual research on iPad; no project system or AI assistance; specific sources not recorded	12 min, 2 seconds	722	Not recorded	4/5
+2026-11-28	Compare Marquette and Elk City for a December 6 hunt	Manual research on phone; no project system or AI assistance; specific sources not recorded	13 min, 35 seconds	815	Not recorded	4/5
+2026-11-29	Which hunt time and location would be better for December 5	I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon	1 min, 28 sec	88	No	4/5
+2026-12-04	Which hunt time and location would be better for Dec 5	I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon	1 min, 21 sec	81	No	5/5
+2026-12-05	Which hunt time and location would be better for Dec 6	I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon	1 min, 31 sec	91	No	5/5
+2026-12-06	What are the conditions for an all-day hunt at Marquette for Dec 7	I used kanzahuntweather.me dashboard to evaluate conditions Marquette	1 min, 44 sec	104	No	5/5
+2026-12-06	Which hunt time and location would be better for Dec 12	I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon	1 min, 21 sec	81	No	5/5
+2026-12-08	Which hunt time and location would be better for Dec 12 & 13	I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon	1 min, 46 sec	106	No	5/5
+Before Website Average = 13 min, 15 sec
+After Website Average = 1 min, 32 sec
