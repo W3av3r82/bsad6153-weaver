@@ -30,6 +30,8 @@ def render_agent():
         day = st.date_input('Proposal hunt date', value=datetime.now(ZoneInfo('America/Chicago')).date())
         towns = st.multiselect('Proposal towns', ['Marquette','Elk City'], default=['Marquette','Elk City'])
         window = st.selectbox('Proposal hunt window', COMPARISON_WINDOWS)
+        st.caption('Preferences are sent to Groq and saved with your proposal. '
+                   'Do not include passwords, API keys, personal information, or private stand/access details.')
         preferences = st.text_area('Optional preferences', max_chars=MAX_PREFERENCES,
             help='For example: I prefer lighter winds. Leave blank for a factual comparison without a personalized winner.')
         submit = st.form_submit_button('Run agent', disabled=count >= MAX_AGENT_RUNS)
