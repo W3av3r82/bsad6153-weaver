@@ -146,10 +146,18 @@ This is shared access, not individual identity verification or a record of
 which named person clicked a button. I will share the password only with
 people I intend to give those review rights.
 
-The session counters are separate: twenty chatbot questions and five workflow
-attempts apply within one app session, not per person or per day. Signing out
-alone retains those counts, but a new app session starts new counters. I have
-not yet recorded my decision about accepting this quota limitation.
+### My decision about session usage limits
+
+I accept the current limits of twenty chatbot questions and five workflow
+attempts per app session for this project's limited sharing. Signing out
+alone retains those counts, but a new app session starts new counters. I
+understand these are not persistent per-person or daily quotas, and all
+sessions share my provider allowance. A heavy question can consume more of
+that allowance than a simple lookup; provider rate limits can temporarily
+stop chatbot or agent requests even before a session counter is exhausted.
+Opening a new session does not bypass those provider limits. The workflow's
+step, time, request and output bounds still apply to every run. After this
+explanation, I said I am comfortable keeping the current limits.
 
 ### Highest-harm misuse and its protection
 
