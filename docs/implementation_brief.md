@@ -125,6 +125,17 @@ also limited controls: someone with the password can see the shared private
 proposals, and a new browser session gets a fresh counter. The agent's work
 deadline stops new work; bounded final logging can extend total response time.
 
+### My decision about Groq sharing
+
+I said I am comfortable with questions and supplied context being sent to Groq
+for this town-weather planning tool. I requested a reminder immediately above
+Preferences to keep sensitive information out. The reminder states that
+preferences go to Groq and are saved with the proposal, and tells me not to
+include passwords, API keys, personal information or private stand/access
+details. This is a visible reminder, not automatic detection or removal of
+sensitive text. My acceptance here concerns this sharing tradeoff; the other
+remaining risks above still need my separate review.
+
 ### Highest-harm misuse and its protection
 
 The action I would most want to prevent is unauthorized alteration or deletion
