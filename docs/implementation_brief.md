@@ -67,8 +67,8 @@ Reassess at user testing and the final business case.
 
 This is my AI-assisted draft based on the implemented controls and recorded
 checks. The original sections above are preserved. My own private-browser
-observation and final acceptance of the remaining prompt risks are still to
-complete; neither is claimed as an AI-performed substitute.
+check is recorded below. I still need to review and accept the remaining
+prompt risks; no AI-performed check is substituted for my observation.
 
 “Automatic” below means within an authorized request or the configured sync
 job. It does not give the model permission to invent additional actions.
@@ -143,7 +143,7 @@ already off. The remaining impact of bad data or a persuasive wrong
 interpretation is not eliminated by those permissions: I still need to check
 freshness, coverage and sources and make my own decision.
 
-### Signed-out access — my own check is still required
+### Signed-out access — my private-browser check, December 8
 
 The intended signed-out behavior is a public town comparison and hourly data,
 with date/window/view controls and freshness information. The sign-in form
@@ -156,7 +156,10 @@ loaded with no chat input or agent button, and private controls appeared only
 after sign-in. Those checks are supporting technical evidence, not my own
 required private-browser observation.
 
-**My private-browser check: pending.** I will open a new private window,
-visit the website without signing in, try the public views and check whether
-any private input, proposal or review control is exposed. I will supply what
-I actually observed before this subsection is finalized.
+**My private-browser check:** On December 8, I visited the website without
+signing in. I supplied a screenshot showing the password/sign-in form with
+no chat input, agent form, proposals or review buttons. I also confirmed that
+I could use both the town comparison and hourly-detail views without signing
+in. This matched the intended public/private access split. The screenshot
+and my confirmation support this observation; no timing or extra test result
+is inferred.
