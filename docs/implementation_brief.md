@@ -133,8 +133,23 @@ Preferences to keep sensitive information out. The reminder states that
 preferences go to Groq and are saved with the proposal, and tells me not to
 include passwords, API keys, personal information or private stand/access
 details. This is a visible reminder, not automatic detection or removal of
-sensitive text. My acceptance here concerns this sharing tradeoff; the other
-remaining risks above still need my separate review.
+sensitive text. My acceptance here concerns this sharing tradeoff. My shared-password
+decision is recorded below; the other risks still need separate review.
+
+### My decision about shared-password review access
+
+I am comfortable with anyone I give the shared password being able to view
+proposals and accept or reject pending proposals with a review note. I
+confirmed this after discussing that the website has no separate view-only
+login. Acceptance records a review; it does not trigger another action.
+This is shared access, not individual identity verification or a record of
+which named person clicked a button. I will share the password only with
+people I intend to give those review rights.
+
+The session counters are separate: twenty chatbot questions and five workflow
+attempts apply within one app session, not per person or per day. Signing out
+alone retains those counts, but a new app session starts new counters. I have
+not yet recorded my decision about accepting this quota limitation.
 
 ### Highest-harm misuse and its protection
 
