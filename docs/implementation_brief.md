@@ -67,8 +67,8 @@ Reassess at user testing and the final business case.
 
 This is my AI-assisted draft based on the implemented controls and recorded
 checks. The original sections above are preserved. My own private-browser
-check is recorded below. I still need to review and accept the remaining
-prompt risks; no AI-performed check is substituted for my observation.
+check and decisions about the remaining risks are recorded below. No
+AI-performed check is substituted for my observation or judgment.
 
 “Automatic” below means within an authorized request or the configured sync
 job. It does not give the model permission to invent additional actions.
@@ -92,7 +92,7 @@ job. It does not give the model permission to invent additional actions.
 | Change roles, credentials, deployment or provider billing | Needs my explicit human authorization outside the model tools | Owner/admin controls and separate private credentials; model tools expose no such operations. I applied the SQL cleanup and authorized the PR merge myself. | [Applied cleanup](permission_audit_m6.md), [merge and deployment record](https://github.com/W3av3r82/bsad6153-weaver/pull/11#deployment-and-remaining-work) |
 | Book travel, commit me to a hunt or guarantee an encounter | Never | No booking/action tool exists. The model's language about guarantees, safety and unsupported recommendations still depends on instructions; no outcome model exists. | [Tool allowlist](../app/chat_tools.py), [chat rules](chatbot_rules.md), [decline evaluations](eval_report.md) |
 
-### Prompt-only rules and the risks I still need to judge
+### Prompt-only rules and my acceptance of their limits
 
 Code and database controls stop actual unauthorized writes, self-approval,
 unsupported evidence IDs and unbounded workflow actions. They do not certify
@@ -116,13 +116,20 @@ every sentence the model writes. My remaining prompt-based limits are:
   objectively best hunt when preferences are absent. Code labels missing
   preferences, but a qualitative recommendation can still overreach.
 
-My proposed justification for retaining these prompt-based judgments is the
-limited use: optional town-weather planning with visible sources, warnings
-and human review, rather than a safety decision, wildlife prediction or
-external action. Before treating this draft as final, I need to confirm that
-I accept these residual risks. A shared password and session counters are
-also limited controls: someone with the password can see the shared private
-proposals, and a new browser session gets a fresh counter. The agent's work
+I accept the remaining interpretation risk for this limited town-weather
+planning use. I said I believe I can detect misreads, have the rest of the
+website's data to rely on, and am comfortable making the final decision
+myself. I can compare an explanation with the displayed data, check its
+sources and reject a proposal that does not fit. This is my judgment about
+using the tool, not a guarantee that I will detect every error. The dashboard
+and AI use the same stored weather, so agreement between them is not an
+independent verification of the underlying forecast.
+
+I therefore keep qualitative interpretation and preference-fit instructions
+prompt-based, with sources and human review, while code/database controls
+prevent actual unauthorized actions. I do not treat this as a safety decision,
+wildlife prediction or automatic commitment. My Groq-sharing, shared-password
+and session-limit decisions are recorded separately below. The agent's work
 deadline stops new work; bounded final logging can extend total response time.
 
 ### My decision about Groq sharing
@@ -134,7 +141,8 @@ preferences go to Groq and are saved with the proposal, and tells me not to
 include passwords, API keys, personal information or private stand/access
 details. This is a visible reminder, not automatic detection or removal of
 sensitive text. My acceptance here concerns this sharing tradeoff. My shared-password
-decision is recorded below; the other risks still need separate review.
+decision and my acceptance of interpretation/session limits are recorded
+in their respective sections.
 
 ### My decision about shared-password review access
 
