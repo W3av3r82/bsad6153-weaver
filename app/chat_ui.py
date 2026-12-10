@@ -14,8 +14,13 @@ def password_matches(candidate, expected):
 
 
 def render_chat():
-    st.divider()
-    st.subheader('Ask about the weather')
+    st.subheader('Chatbot')
+    st.caption('Ask a weather question. Your latest answer appears directly below the question box.')
+    with st.container(border=True):
+        _chat_panel()
+
+
+def _chat_panel():
     password = os.environ.get('APP_PASSWORD', '')
     if not password:
         st.caption('Private chatbot sign-in is not configured yet. Public weather views remain available.')
@@ -23,9 +28,9 @@ def render_chat():
     # Store a fingerprint, never the password, and invalidate sign-in after password rotation.
     fingerprint = hashlib.sha256(password.encode('utf-8')).hexdigest()
     if st.session_state.get('chat_auth') != fingerprint:
-        st.caption('Chatbot access is for the project owner and instructors. Use the privately shared password.')
+        st.caption('Sign in with the privately shared password to use Chatbot and Agent. Shared access includes proposal reviews.')
         with st.form('chat_login'):
-            st.text_input('Chatbot password', type='password', key='chat_password')
+            st.text_input('Shared password for Chatbot and Agent', type='password', key='chat_password')
             submitted = st.form_submit_button('Sign in')
         if submitted:
             candidate = st.session_state.pop('chat_password', '')
@@ -53,34 +58,51 @@ def render_chat():
         st.info('The chatbot connection is not configured yet.')
         return
     history = st.session_state.setdefault('chat_history', [])
-    for exchange in history:
-        with st.chat_message('user'):
-            st.text(exchange['question'])
-        _answer(exchange['result'])
     count = st.session_state.get('chat_question_count', 0)
-    if count >= MAX_SESSION_QUESTIONS:
-        st.info('You reached the 20-question limit for this browser session.')
-        return
-    st.caption(f'{MAX_SESSION_QUESTIONS-count} questions remaining in this session.')
-    question = st.chat_input('Ask a town weather question', max_chars=MAX_QUESTION_CHARS)
-    if question:
-        # Server-side limit independently checks clients that bypass the input control.
-        if len(question) > MAX_QUESTION_CHARS:
-            st.warning('Please shorten your question to 1,000 characters or fewer.')
-            return
-        st.session_state['chat_question_count'] = count+1
-        with st.spinner('Checking stored weather…'):
-            result = ask(question)
-        history.append(dict(question=question, result=result))
-        st.rerun()
+    with st.container(border=True):
+        st.markdown('**Ask the Chatbot**')
+        st.caption('Include your town, date and time window. Each question stands alone.')
+        if count >= MAX_SESSION_QUESTIONS:
+            st.info('You reached the 20-question limit for this browser session.')
+            question = None
+        else:
+            st.caption(f'{MAX_SESSION_QUESTIONS-count} questions remaining in this session.')
+            # A nested input is inline, rather than pinned to the whole page bottom.
+            question = st.chat_input('Ask the Chatbot a town weather question', max_chars=MAX_QUESTION_CHARS)
+        if question:
+            if len(question) > MAX_QUESTION_CHARS:
+                st.warning('Please shorten your question to 1,000 characters or fewer.')
+                return
+            st.session_state['chat_question_count'] = count+1
+            with st.spinner('Chatbot: checking stored weather…'):
+                result = ask(question)
+            history.append(dict(question=question, result=result))
+            st.rerun()
+    if history:
+        st.markdown('### Latest chatbot answer')
+        _exchange(history[-1])
+    else:
+        st.info('Your chatbot answer will appear here after you send a question.')
+    if len(history) > 1:
+        with st.expander(f'Earlier chatbot questions and answers ({len(history)-1})'):
+            for exchange in reversed(history[:-1]):
+                _exchange(exchange)
+
+
+def _exchange(exchange):
+    with st.chat_message('user'):
+        st.markdown('**Your question**')
+        st.text(exchange['question'])
+    _answer(exchange['result'])
 
 
 def _answer(result):
     with st.chat_message('assistant'):
+        st.markdown('**Chatbot answer**')
         # Plain text prevents model-supplied external images, tracking links or HTML.
         body, separator, sources = result['answer'].partition('\n\nSources:\n')
         st.text(body)
-        with st.expander('Sources and trace'):
+        with st.expander('Chatbot sources and trace'):
             if separator:
                 st.text('Sources:\n'+sources)
             st.json({k: result[k] for k in ('model', 'status', 'input_tokens', 'output_tokens',

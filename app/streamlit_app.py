@@ -247,14 +247,8 @@ def hourly_table(hours, window, zone):
 
 
 def main():
-    st.html('''<style>
-        .block-container {max-width: 1500px; padding-top: 2rem;}
-        [data-testid="stMetric"] {background: rgba(109, 139, 98, .12);
-            border: 1px solid rgba(140, 165, 122, .25); border-radius: 12px; padding: 14px;}
-        [data-testid="stMetricValue"] {font-size: clamp(1.1rem, 1.7vw, 1.7rem);}
-        </style>''')
-    st.title('Kansas Hunt Weather')
-    st.caption('Marquette & Elk City · Compare the conditions. Make your own hunting decision.')
+    st.subheader('Dashboard')
+    st.caption('Compare town weather and explore hourly details.')
     try:
         catalog = load_catalog()
     except DataUnavailable as error:
@@ -338,11 +332,25 @@ def main():
             'and exact-stand effects are not stored.')
 
 
-main()
+st.html('''<style>
+    .block-container {max-width: 1500px; padding-top: 2rem;}
+    [data-testid="stMetric"] {background: rgba(109, 139, 98, .12);
+        border: 1px solid rgba(140, 165, 122, .25); border-radius: 12px; padding: 14px;}
+    [data-testid="stMetricValue"] {font-size: clamp(1.1rem, 1.7vw, 1.7rem);}
+    </style>''')
+st.title('Kansas Hunt Weather')
+st.caption('Marquette & Elk City · Compare the conditions. Make your own hunting decision.')
 from chat_ui import render_chat
-render_chat()
 from agent_ui import render_agent
-render_agent()
+
+dashboard_tab, chatbot_tab, agent_tab = st.tabs(
+    ['Dashboard', 'Chatbot', 'Agent'], key='tool_navigation', on_change='rerun')
+with dashboard_tab:
+    main()
+with chatbot_tab:
+    render_chat()
+with agent_tab:
+    render_agent()
 with st.expander('About this student project', expanded=False):
     st.write('A Newman University BSAD 6153 project using town-level weather and astronomy. '
              'Freshness is checked hourly; forecasts are requested after 10 hours. Delays and failures can '
