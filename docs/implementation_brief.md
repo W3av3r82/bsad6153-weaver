@@ -207,11 +207,16 @@ and my confirmation support this observation; no timing or extra test result
 is inferred.
 
 ## 8. What my usage log shows
-<img width="1404" height="352" alt="image" src="https://github.com/user-attachments/assets/ed347c29-9cc7-455d-8ad3-af6a91440f06" />
+<img width="1406" height="438" alt="image" src="https://github.com/user-attachments/assets/2e2d8171-d5aa-4415-919d-6704c49ea32c" />
 
 
-Before Website Average = 13 min, 15 sec
-After Website Average = 1 min, 3 sec
+
+
+Before Website Median = 13 min, 35 sec
+After Website Median = 55 sec
+Confidence Before Website = 4/5
+Confidence After Website = 5/5
+
 
 ## 9. Scorecard — version 2, 7.3 Part D, December 10
 
