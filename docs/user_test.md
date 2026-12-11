@@ -1,3 +1,5 @@
+Date: December 9th, 2026  Tester: Kara
+Kara thought aloud as she navigated and gave feedback during use.
 Dashboard: A weather comparison you can answer using the public views.
 
 1. Compare hunting conditions between Marquette and Elk City on the afternoon of Dec 10.
@@ -25,7 +27,7 @@ Agent: Make a comparison, evaluate and accept or reject.
 Yes, she liked the town comparison and while she doesn't hunt, liked the fact that you could evaluate weather in 2 places at the same time, unlike a weather app, noted it would be good for traveling. 
 
 *What would make you stop using it?
-The fact that the weather data is stale, it was over 8 hours old during the test, an issue with random or delayed data pulls we both experience with Github (probably because of the free version)
+The fact that the weather data is stale, it was over 8 hours old during the test, an issue with random or delayed data pulls we both experience with Github (probably because of the free version). App's stale-warning threshold is 12 hours.
 
 *What would you never let it decide for you? 
 What the rules or legality of hunting are, she identified the "legal hunting hours" disclaimer in the website earlier. 
