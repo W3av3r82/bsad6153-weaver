@@ -244,3 +244,5 @@ eliminate them.
 ## 10. Revised value hypothesis — 7.3 Part E
 
 The target was more than reasonable as my average is about a minute. I feel like both the chatbot and agent go almost unused, the Dashboard is really all i need.
+
+That reinforces my conclusion. Kara found the Dashboard easy to navigate, and visually satisfying. The evaluations show the chatbot explanations still need work, both it and the Agent are overkill, or redundant. The Dashboard gives me what I need without relying on those explanations.
