@@ -35,7 +35,7 @@ class ToolLayoutTests(unittest.TestCase):
             self.assertTrue(any(b.label=='Run agent' for b in page.tabs[2].button))
             page.chat_input[0].set_value('New question').run()
             self.assertFalse(page.exception)
-            ask.assert_called_once_with('New question')
+            ask.assert_called_once_with('New question', data_cache={})
             messages=page.tabs[1].get('chat_message')
             self.assertEqual(messages[0].text[0].value,'New question')
             self.assertIn('Newest answer',messages[1].text[0].value)
