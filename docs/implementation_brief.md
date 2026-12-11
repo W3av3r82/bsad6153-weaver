@@ -207,14 +207,16 @@ and my confirmation support this observation; no timing or extra test result
 is inferred.
 
 ## 8. What my usage log shows
-<img width="1401" height="514" alt="image" src="https://github.com/user-attachments/assets/b80047ba-4c5b-4325-9afb-3d0bbd9e81ea" />
+<img width="1485" height="473" alt="image" src="https://github.com/user-attachments/assets/89e1246b-3a5a-48c2-8321-725a36b2fe04" />
 
 
 
 
 
-Before Website Median = 12 min, 48.5 sec
+Before Website Median = 13 min, 35 sec
+Uses-3
 After Website Median = 56 sec
+Uses-9
 Confidence Before Website = 4/5
 Confidence After Website = 5/5
 
