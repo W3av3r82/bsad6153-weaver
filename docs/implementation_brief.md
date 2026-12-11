@@ -212,3 +212,26 @@ is inferred.
 
 Before Website Average = 13 min, 15 sec
 After Website Average = 1 min, 3 sec
+
+## 9. Scorecard — version 2, 7.3 Part D, December 10
+
+I reviewed all ten factors with AI assistance and agreed to the ratings below.
+The original ratings in section 6 are retained for comparison. Green means
+adequate for this limited town-weather planning project, not risk-free or
+suitable for safety decisions.
+
+| Factor | Original | Current | Evidence and reason |
+|---|---|---|---|
+| Real user/workflow | Green | Green | My recurring planning workflow and real-use records remain relevant; the [first-time test](user_test.md) adds another user's experience. |
+| Data access | Green | Green | Dashboard, chatbot and agent retrieve stored records. The [effective-grant audit](permission_audit_m6.md) verifies the limited roles; freshness is assessed separately. |
+| Data understanding | Yellow | Green | Units, wind FROM conventions, forecast versus observation, nulls, hourly bins and hunt boundaries are documented and tested in [weather semantics](../app/weather_model.py), [tools](../app/chat_tools.py) and the [evaluation evidence](eval_report.md). This rates understanding of the data; model misinterpretation remains a grounding concern. |
+| Freshness/monitoring | Yellow | Yellow | [Refresh tracking and age warnings](../app/chat_tools.py) exist, but consistent timely refreshes are not established. [Tester feedback](user_test.md) also identifies data age as a concern. |
+| Grounding | Yellow | Yellow | Database tools and source traces support answers; [proposal evidence checks](../app/agent_store.py) validate retrieved IDs. They do not prove correct interpretation. Recorded evaluations exposed incorrect wind-rotation explanations, and the [context-fix evidence](https://github.com/W3av3r82/bsad6153-weaver/blob/a447bb75a5ad3b438f9365965bf4ca348b17e3a4/docs/chat_context_fix.md) retains remaining interpretation inaccuracies. |
+| Bounded autonomy | Yellow | Green | [Actual permission denials](permission_audit_m6.md), [workflow bounds](../app/agent_workflow.py) and the [server-side session-limit fix/repeat](red_team.md#demonstrated-weakness-fix-and-repeat-session-run-limit) demonstrate action controls. Proposal acceptance/rejection remains a separate signed-in human action. This does not rate model prose as reliable. |
+| Evaluation | Red | Yellow | [Golden questions and agent runs](eval_report.md), [ten red-team tests](red_team.md), and the [complete December 9 rerun and targeted follow-ups](https://github.com/W3av3r82/bsad6153-weaver/blob/a447bb75a5ad3b438f9365965bf4ca348b17e3a4/docs/chat_context_fix.md) now exist. The full rerun exposed six context-limit results; fixes and selected repeats do not establish a fully correct, independently graded current run. |
+| Measured value/cost | Red | Yellow | Real-use timings and confidence entries now exist in my usage evidence; [measured evaluation costs](eval_report.md) record the free-tier cost and token use. Demonstrated value is primarily from the dashboard; incremental chatbot/agent value is less established. This scorecard does not replace my own Part B analysis. |
+| Adoption | Yellow | Yellow | My continued use and the [first-time test](user_test.md) are promising, but sustained adoption by another target hunting user is not established, and freshness remains a concern. |
+| Governance/accountability | Yellow | Green | Section 7 records implemented permissions, sign-in, human review, provider disclosures and my acceptance of remaining risks, supported by the [permission audit](permission_audit_m6.md) and [red-team evidence](red_team.md). I confirmed changing and testing the website password after the swap. Shared-password review rights and prompt-based interpretation remain disclosed limits. |
+
+The factor I am most worried about for the defense and Business Case still
+needs my explicit selection.
