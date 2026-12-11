@@ -47,7 +47,7 @@ def _chat_panel():
                 st.warning('That password did not match. Please wait a few seconds and try again.')
         return
     if st.button('Sign out', key='chat_signout'):
-        for key in ('chat_auth', 'chat_history'):
+        for key in ('chat_auth', 'chat_history', 'chat_data_cache'):
             st.session_state.pop(key, None)
         # Question count is intentionally retained across sign-out in this browser session.
         st.rerun()
@@ -75,7 +75,7 @@ def _chat_panel():
                 return
             st.session_state['chat_question_count'] = count+1
             with st.spinner('Chatbot: checking stored weather…'):
-                result = ask(question)
+                result = ask(question, data_cache=st.session_state.setdefault('chat_data_cache', {}))
             history.append(dict(question=question, result=result))
             st.rerun()
     if history:

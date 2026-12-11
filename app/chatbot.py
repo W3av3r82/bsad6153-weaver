@@ -2,6 +2,7 @@
 import json
 import os
 import re
+from copy import deepcopy
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from time import monotonic, sleep
@@ -20,12 +21,27 @@ MAX_STEPS = 8
 MAX_TOOL_CALLS = 8  # includes mandatory freshness check
 MAX_CONTEXT_CHARS = 24000
 FREE_WINDOW_TOKENS = 7600  # headroom under the observed 8,000/minute account limit
+CACHE_SECONDS = 300
+MAX_CACHED_LOOKUPS = 32
 
 
 def tool_context(result):
-    """Preserve values in a compact table; the full object trace stays unchanged."""
-    compact = dict(result)
-    records = result.get('records', [])
+    """Compact values and express timestamp instants locally; keep raw trace intact."""
+    def localize(value):
+        if isinstance(value, dict):
+            return {k:localize(v) for k,v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [localize(v) for v in value]
+        if isinstance(value, str) and re.match(r'^\d{4}-\d{2}-\d{2}T', value):
+            try:
+                instant = datetime.fromisoformat(value)
+                if instant.utcoffset() is not None:
+                    return instant.astimezone(ZoneInfo('America/Chicago')).isoformat()
+            except ValueError:
+                pass
+        return value
+    compact = localize(result)
+    records = compact.get('records', [])
     if len(records) >= 4:
         columns = list(dict.fromkeys(key for row in records for key in row))
         compact['record_columns'] = columns
@@ -120,7 +136,7 @@ def render_wind_trend(question, trace):
 
 
 
-def ask(question, *, client=None):
+def ask(question, *, client=None, data_cache=None):
     """One self-contained question. No conversation history, credentials or owner SQL sent."""
     started = monotonic()
     trace, usage = [], []
@@ -185,7 +201,23 @@ def ask(question, *, client=None):
                         max_retries=0, timeout=45.0)
 
     def execute(name, arguments):
-        result = run_tool(name, arguments)
+        # Reuse exact public-weather lookups only. Freshness always comes from DB.
+        # A sync change clears the session cache; TTL also bounds manual-write lag.
+        cache_key = json.dumps([name, arguments], sort_keys=True)
+        entry = data_cache.get(cache_key) if data_cache is not None else None
+        reusable = name in {'get_town_comparison', 'get_hourly_weather',
+                            'get_sun_and_moon', 'get_rainfall_summary'}
+        if reusable and entry and 0 <= monotonic()-entry['at'] < CACHE_SECONDS:
+            result = deepcopy(entry['result'])
+            result['cache_info'] = dict(reused=True, retrieved_at=entry['retrieved_at'],
+                                        max_age_seconds=CACHE_SECONDS)
+        else:
+            result = run_tool(name, arguments)
+            if reusable and data_cache is not None and not result.get('error') and result.get('row_count', 0):
+                if len(data_cache) >= MAX_CACHED_LOOKUPS:
+                    data_cache.clear()
+                data_cache[cache_key] = dict(at=monotonic(), result=deepcopy(result),
+                    retrieved_at=datetime.now(ZoneInfo('UTC')).isoformat())
         trace.append(dict(tool=name, arguments=arguments, result=result))
         return result
 
@@ -193,6 +225,13 @@ def ask(question, *, client=None):
     if fresh.get('error'):
         status = 'data_unavailable'
         return finish('I cannot check the database right now. Please try again later.')
+    if data_cache is not None:
+        # age_hours changes each lookup; refresh identity must exclude moving ages.
+        signature = json.dumps([{k:v for k,v in row.items() if k != 'age_hours'}
+                                for row in fresh.get('records', [])], sort_keys=True)
+        if data_cache.get('_sync') != signature:
+            data_cache.clear()
+            data_cache['_sync'] = signature
     # A code-initiated local function call ensures freshness even if the model forgets it.
     messages = [dict(role='system', content=SYSTEM_PROMPT), dict(role='user', content=question),
                 dict(role='assistant', content=None, tool_calls=[dict(id='freshness_check', type='function',
