@@ -64,3 +64,27 @@ easier to identify.
 That was 12:53 faster than my 14:07 baseline, about 91% less time. It was also
 14 seconds faster than my first website use, but I answered a different
 question, so that alone does not prove the layout caused the time savings.
+
+## Table supplied by me for the 7.3 review
+
+Transcribed from my [uploaded table](https://github.com/user-attachments/assets/ed347c29-9cc7-455d-8ad3-af6a91440f06). Blank cells remain blank; summary values are copied as shown, not recalculated. The November 29 December 5 comparison also appears in the earlier detailed log; it is the same use, not an additional session. The earlier assisted trial and second November 29 website use remain recorded above.
+
+### Manual baseline entries from the table
+
+| Date | What I was deciding | Features used | Time (min) | # seconds | Distrust/Errors | Confidence (1–5) | Summary shown in image |
+|---|---|---|---|---|---|---|---|
+| 2026-10-28 | Which day to hunt this weekend | Several weather apps, lunar cycle website, sunrise sunset site | 14 min, 7 seconds | 847 | Not recorded | 4/5 | |
+| 2026-11-28 | Compare Marquette and Elk City for a December 2 hunt | Manual research on iPad; no project system or AI assistance; specific sources not recorded | 12 min, 2 seconds | 722 | Not recorded | 4/5 | |
+| 2026-11-28 | Compare Marquette and Elk City for a December 6 hunt | Manual research on phone; no project system or AI assistance; specific sources not recorded | 13 min, 35 seconds | 815 | Not recorded | 4/5 | Ave =13 min, 15 sec |
+
+### Dashboard entries from the table
+
+| Date | What I was deciding | Features used | Time (min) | # seconds | Distrust/Errors | Confidence (1–5) | Summary shown in image |
+|---|---|---|---|---|---|---|---|
+| 2026-11-29 | Which hunt time and location would be better for December 5 | I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon | 1 min, 28 sec | 88 | No | 4/5 | |
+| 2026-12-04 | Which hunt time and location would be better for Dec 5 | I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon | 1 min, 21 sec | 81 | No | 5/5 | |
+| 2026-12-05 | Which hunt time and location would be better for Dec 6 | I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon | | 52 | No | 5/5 | |
+| 2026-12-06 | What are the conditions for an all-day hunt at Marquette for Dec 7 | I used kanzahuntweather.me dashboard to evaluate conditions Marquette | | 56 | No | 5/5 | |
+| 2026-12-06 | Which hunt time and location would be better for Dec 12 | I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon | | 49 | No | 5/5 | |
+| 2026-12-08 | Which hunt time and location would be better for Dec 12 & 13 | I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon | | 49 | No | 5/5 | Ave = 61 sec |
+| 2026-12-09 | Which hunt time and location would be better for Dec 19 & 20 | I used kanzahuntweather.me dashboard to compare Marquette and Elk City for both morning and afternoon | | 55 | No | 5/5 | |
