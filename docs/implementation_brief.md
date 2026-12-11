@@ -233,5 +233,10 @@ suitable for safety decisions.
 | Adoption | Yellow | Yellow | My continued use and the [first-time test](user_test.md) are promising, but sustained adoption by another target hunting user is not established, and freshness remains a concern. |
 | Governance/accountability | Yellow | Green | Section 7 records implemented permissions, sign-in, human review, provider disclosures and my acceptance of remaining risks, supported by the [permission audit](permission_audit_m6.md) and [red-team evidence](red_team.md). I confirmed changing and testing the website password after the swap. Shared-password review rights and prompt-based interpretation remain disclosed limits. |
 
-The factor I am most worried about for the defense and Business Case still
-needs my explicit selection.
+The factor I am most worried about for my defense and Business Case is
+**Grounding**, with **Freshness/monitoring** also a concern. Grounding worries
+me more because the explanations are sometimes "funky": an answer can cite
+valid records yet explain them incorrectly. Freshness remains a separate
+concern because delayed refreshes leave me using older forecasts. Sources,
+age warnings and my final review help me assess these risks; they do not
+eliminate them.
