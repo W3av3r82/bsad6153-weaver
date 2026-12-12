@@ -146,7 +146,11 @@ def get_data_freshness():
             ORDER BY finished_at DESC,run_id DESC LIMIT %s
         ''', ('success', 'live', 1)).fetchall()
         towns = conn.execute('''
-            SELECT l.location_id,l.name,s.run_id,s.last_successful_refresh_at,s.forecast_through
+            SELECT l.location_id,l.name,s.run_id,s.last_successful_refresh_at,s.forecast_through,
+                (SELECT min(d.local_date) FROM public.daily_conditions d WHERE d.location_id=l.location_id) AS first_day,
+                (SELECT max(d.local_date) FROM public.daily_conditions d WHERE d.location_id=l.location_id) AS last_day,
+                (SELECT min(w.valid_at) FROM public.hourly_weather w WHERE w.location_id=l.location_id) AS first_hour,
+                (SELECT max(w.valid_at) FROM public.hourly_weather w WHERE w.location_id=l.location_id) AS last_hour
             FROM public.locations l LEFT JOIN public.sync_state s USING(location_id)
             WHERE l.name = ANY(%s) ORDER BY l.name LIMIT %s
         ''', (list(TOWNS), 2)).fetchall()
