@@ -20,6 +20,8 @@ class EventWindTests(unittest.TestCase):
             r=c.ask('What is the wind speed and direction for Dec 14, 2026 in Marquette at sunset',client=client)
         client.chat.completions.create.assert_not_called()
         self.assertEqual(r['answer_basis'],'code_event_wind')
+        self.assertEqual(r['model'],'No LLM used')
+        self.assertIn('No LLM request',r['cost_basis'])
         self.assertIn('2026-12-14',r['answer'])
         self.assertNotIn('2024',r['answer'])
         self.assertIn('sunset is 05:11:00 PM CST',r['answer'])
