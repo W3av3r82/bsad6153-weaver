@@ -107,6 +107,55 @@ def coverage_error(name, arguments, fresh):
     return None
 
 
+def event_wind_request(question):
+    """Recognize a narrow factual event-wind request with an explicit date."""
+    if not re.search(r'\bwind\s*speed\b|\bwind\b', question, re.I):
+        return None
+    if re.search(r'\b(temperature|rain|precipitation|moon|deer|guarantee|safe|why|better)\b', question, re.I):
+        return None
+    events = set(re.findall(r'\b(sunrise|sunset)\b', question.lower()))
+    towns = [t for t in ('Marquette','Elk City') if t.lower() in question.lower()]
+    if len(events) != 1 or len(towns) != 1:
+        return None
+    dates = re.findall(r'\b\d{4}-\d{2}-\d{2}\b', question)
+    named = re.findall(r'\b(Jan\w*|Feb\w*|Mar\w*|Apr\w*|May|Jun\w*|Jul\w*|Aug\w*|Sep\w*|Oct\w*|Nov\w*|Dec\w*)\.?\s+(\d{1,2})(?:st|nd|rd|th)?[,]?\s+(\d{4})\b', question, re.I)
+    try:
+        for month,day,year in named:
+            dates.append(datetime.strptime(f'{month[:3]} {day} {year}', '%b %d %Y').date().isoformat())
+        if len(dates) != 1:
+            return None
+        day = datetime.fromisoformat(dates[0]).date().isoformat()
+    except ValueError:
+        return None
+    return day, towns[0], next(iter(events))
+
+
+def render_event_wind(request, result):
+    day,town,event = request
+    summary = next((s for s in result.get('summaries', []) if s.get('town','').split(',')[0] == town), {})
+    event_at = summary.get('event_times', {}).get(event+'_at')
+    sample_at = summary.get('requested_reading_times', {}).get(event+'_at')
+    if not event_at or not sample_at:
+        return f"I can't retrieve the stored {event} time for {town} on {day}. Choose another date or ask for an hourly weather window."
+    instant = datetime.fromisoformat(event_at)
+    sample = datetime.fromisoformat(sample_at)
+    zone = ZoneInfo('America/Chicago')
+    if (instant.astimezone(zone).date().isoformat() != day or
+            sample != instant.replace(minute=0, second=0, microsecond=0)):
+        return "I can't verify the returned event date against your requested date. Please retry the lookup."
+    row = next((r for r in result.get('records', []) if r.get('town','').split(',')[0] == town
+                and r.get('valid_at') and datetime.fromisoformat(r['valid_at']) == sample), None)
+    event_time = instant.astimezone(zone).strftime('%I:%M:%S %p %Z')
+    if row is None or row.get('wind_speed_mph') is None or row.get('wind_direction_deg') is None:
+        return f"{town}, {day}: {event} is {event_time}. I can't supply both wind speed and direction because the matching hourly reading is missing or incomplete. Ask for another hour or date."
+    sample_time = sample.astimezone(zone).strftime('%I:%M %p %Z')
+    source = {'fcst':'Forecast','obs':'Observation'}.get(row.get('source'),'Stored reading (source unknown)')
+    return (f'{town}, {day}: {event} is {event_time}.\n\n'
+            f"{source} at {sample_time}: wind {float(row['wind_speed_mph']):g} mph FROM "
+            f"{compass(row['wind_direction_deg'])} ({float(row['wind_direction_deg']):g}°).\n\n"
+            f'This is the hourly reading at or before {event}, not an exact-event measurement.')
+
+
 def render_wind_trend(question, trace):
     """Brief factual wind trends from checked readings, without model arithmetic."""
     request = question.split('\n\nEvaluation scenario:', 1)[0]
@@ -265,6 +314,19 @@ def ask(question, *, client=None, data_cache=None):
         if data_cache.get('_sync') != signature:
             data_cache.clear()
             data_cache['_sync'] = signature
+    event_request = event_wind_request(question)
+    if event_request:
+        arguments = dict(hunt_date=event_request[0], window='Near sunrise and sunset')
+        blocked = coverage_error('get_town_comparison', arguments, fresh)
+        if blocked:
+            status = 'outside_coverage'
+            return finish(blocked)
+        result = execute('get_town_comparison', arguments)
+        if result.get('error'):
+            status = 'tool_error'
+            return finish("I can't retrieve the weather right now. Please try again later.")
+        answer_basis = 'code_event_wind'
+        return finish(render_event_wind(event_request, result))
     # A code-initiated local function call ensures freshness even if the model forgets it.
     today = datetime.now(ZoneInfo('America/Chicago')).date().isoformat()
     messages = [dict(role='system', content=SYSTEM_PROMPT+'\nCurrent Kansas local date: '+today+'. Use stored first_day/last_day and first_hour/last_hour bounds; never invent a year.'), dict(role='user', content=question),
