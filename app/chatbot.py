@@ -221,6 +221,7 @@ def ask(question, *, client=None, data_cache=None):
     recent = []
     coverage_retry = False
     answer_basis = 'model'
+    model_requested = False
 
     def finish(text):
         # Sources and warning are generated from executed tools, never trusted to model text.
@@ -256,11 +257,13 @@ def ask(question, *, client=None, data_cache=None):
                 warning = 'Warning: forecast freshness is unknown or incomplete.\n\n'
             warning += 'Using available stored records; forecasts remain predictions.\n\n'
         return dict(answer=warning+text+'\n\nSources:\n'+('\n'.join(sources) or 'No database tools ran.'),
-                    status=status, trace=trace, usage=usage, model=MODEL,
+                    status=status, trace=trace, usage=usage,
+                    model=MODEL if model_requested else 'No LLM used',
                     input_tokens=sum(u['input_tokens'] for u in usage),
                     output_tokens=sum(u['output_tokens'] for u in usage),
-                    cost_usd=0.0, cost_basis='Groq Free plan; token usage still measured.',
-                    answer_basis=answer_basis,
+                    cost_usd=0.0, cost_basis=('Groq Free plan; token usage still measured.' if model_requested
+                                             else 'No LLM request; no model tokens or model cost.'),
+                    answer_basis=answer_basis if model_requested or answer_basis != 'model' else 'code_message',
                     elapsed_seconds=round(monotonic()-started, 3))
 
     if not isinstance(question, str) or not question.strip():
@@ -341,6 +344,7 @@ def ask(question, *, client=None, data_cache=None):
             status = 'context_limit'
             return finish('The requested data is too large for one free-tier request. Please narrow the window or ask about one town at a time.')
         try:
+            model_requested = True
             response = client.chat.completions.create(model=MODEL, messages=messages,
                         tools=TOOL_DEFINITIONS, tool_choice='auto', parallel_tool_calls=False,
                         max_tokens=MAX_TOKENS, reasoning_effort='low', temperature=0.2)

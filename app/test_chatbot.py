@@ -108,6 +108,7 @@ class ConversationTests(unittest.TestCase):
                 stale=False, freshness_unknown=False, row_count=1, records=[dict(run_id=42)])):
             result = c.ask('Invent success percentages', client=client)
         self.assertTrue(result['answer'].startswith('Freshness:'))
+        self.assertEqual(result['model'],c.MODEL)
         self.assertNotIn('Warning:', result['answer'])
         self.assertIn('I cannot invent success percentages.', result['answer'])
 
