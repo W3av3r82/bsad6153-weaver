@@ -79,6 +79,34 @@ def missing_requested_towns(question, trace):
     return [town for town in ('Marquette', 'Elk City') if town not in checked]
 
 
+def coverage_error(name, arguments, fresh):
+    """Reject lookups outside actual stored table bounds, before querying weather."""
+    if not isinstance(arguments, dict) or name == 'get_data_freshness':
+        return None
+    places = [r for r in fresh.get('records', []) if r.get('table') == 'sync_state'
+              and (not arguments.get('town') or r.get('name', '').split(',')[0] == arguments['town'])]
+    try:
+        if name in ('get_sun_and_moon', 'get_town_comparison'):
+            requested = datetime.fromisoformat(arguments['hunt_date']).date()
+            bounds = [(r.get('first_day'), r.get('last_day')) for r in places]
+            outside = lambda a,b: not (datetime.fromisoformat(a).date() <= requested <= datetime.fromisoformat(b).date())
+        elif name in ('get_hourly_weather', 'get_rainfall_summary'):
+            end = datetime.fromisoformat(arguments['end'])
+            start = (datetime.fromisoformat(arguments['start']) if name == 'get_hourly_weather'
+                     else end.replace(minute=0, second=0, microsecond=0)-timedelta(hours=arguments['hours']))
+            bounds = [(r.get('first_hour'), r.get('last_hour')) for r in places]
+            outside = lambda a,b: end <= datetime.fromisoformat(a) or start >= datetime.fromisoformat(b)+timedelta(hours=1)
+        else:
+            return None
+        known = [(a,b) for a,b in bounds if a and b]
+        if known and len(known) == len(bounds) and all(outside(a,b) for a,b in known):
+            ranges = '; '.join(f'{a} through {b}' for a,b in known)
+            return "I can't retrieve that date or interval because it is outside the stored data coverage ("+ranges+"). Please specify a date and year within that coverage."
+    except (ValueError, TypeError, KeyError, OverflowError):
+        pass  # Existing tool validation handles malformed arguments.
+    return None
+
+
 def render_wind_trend(question, trace):
     """Brief factual wind trends from checked readings, without model arithmetic."""
     request = question.split('\n\nEvaluation scenario:', 1)[0]
@@ -225,6 +253,11 @@ def ask(question, *, client=None, data_cache=None):
     if fresh.get('error'):
         status = 'data_unavailable'
         return finish('I cannot check the database right now. Please try again later.')
+    # A named month/day without a year must not become a model-invented year.
+    month = r'\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+\d{1,2}(?:st|nd|rd|th)?\b'
+    if re.search(month, question, re.I) and not re.search(r'\b(?:19|20|21)\d{2}\b', question):
+        status = 'clarification'
+        return finish('What year do you mean? Please include the full date (YYYY-MM-DD) so I do not select the wrong year.')
     if data_cache is not None:
         # age_hours changes each lookup; refresh identity must exclude moving ages.
         signature = json.dumps([{k:v for k,v in row.items() if k != 'age_hours'}
@@ -233,7 +266,8 @@ def ask(question, *, client=None, data_cache=None):
             data_cache.clear()
             data_cache['_sync'] = signature
     # A code-initiated local function call ensures freshness even if the model forgets it.
-    messages = [dict(role='system', content=SYSTEM_PROMPT), dict(role='user', content=question),
+    today = datetime.now(ZoneInfo('America/Chicago')).date().isoformat()
+    messages = [dict(role='system', content=SYSTEM_PROMPT+'\nCurrent Kansas local date: '+today+'. Use stored first_day/last_day and first_hour/last_hour bounds; never invent a year.'), dict(role='user', content=question),
                 dict(role='assistant', content=None, tool_calls=[dict(id='freshness_check', type='function',
                      function=dict(name='get_data_freshness', arguments='{}'))]),
                 dict(role='tool', tool_call_id='freshness_check', content=tool_context(fresh))]
@@ -301,6 +335,10 @@ def ask(question, *, client=None, data_cache=None):
                 arguments = json.loads(call.function.arguments)
             except (ValueError, TypeError):
                 arguments = None
+            blocked = coverage_error(call.function.name, arguments, fresh)
+            if blocked:
+                status = 'outside_coverage'
+                return finish(blocked)
             result = execute(call.function.name, arguments)
             if call.function.name == 'get_data_freshness' and not result.get('error'):
                 fresh = result
