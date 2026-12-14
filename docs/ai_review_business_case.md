@@ -3,7 +3,7 @@ Joshua Weaver · December 13, 2026
 
 ## How I used AI
 
-I asked AI to draft the business case using the evidence already in my repository. I wanted a clear recommendation based on what actually helped me, not an argument for keeping AI just because I built it. I also asked for wording that sounds more like me.
+I asked AI to draft the business case using the evidence already in my repository. I wanted a clear recommendation based on what actually helped me, not an argument for keeping AI just because I built it. I also asked for wording to be more plain to help me understand and be understood as I'm no expert.
 
 My usage log and Kara's test notes were left unchanged during this assignment. The business case uses my reported results. This log is a draft for me to review and revise; it does not mean I have personally checked every claim yet.
 
