@@ -33,3 +33,21 @@ I still need to read the final case against the linked evidence, check the cost 
 ## Further corrections after my review
 
 Not recorded yet.
+
+## Numerical cross-check requested December 13
+
+I asked the assistant to double- and triple-check every number. It independently recalculated the evaluation and cost figures, checked my recorded usage summary against the supplied table without changing that log, and checked the peer-test timings and scorecard. These are assistant-performed checks, not a claim that I independently audited every figure myself.
+
+- M5 CSV: 15 answers; 5 correct, 3 partial, 7 wrong; 33.3% full credit and 43.3% with half credit for partials; median 1.145 seconds.
+- Original M6 CSV: 15 answers; 9 correct, 4 partial, 2 wrong; 60.0% full credit and 73.3% with half credit; median 68.213 seconds.
+- Corrected Agent check file: all six mechanical checks True. Original attempts contain four successes and two declines; four used model tokens.
+- Later full Chatbot rerun: six context-limit results and nine technical completions; all grades blank.
+- M5 tokens: 51,982 input / 3,955 output. Historical-rate total $0.01996211; per question $0.0013308073, shown as $0.001331.
+- M6 tokens: 92,419 / 6,903. Total $0.0353994; per question $0.00235996, shown as $0.002360.
+- Agent tokens: 7,016 / 826. Total $0.00290174; per attempt $0.0004836233, shown as $0.000484. Per model-using run $0.000725435, shown as $0.000725.
+- Actual recorded model cost is $0 in each formal capture. The price assumptions, $0.33/million input and $0.71/million output, match the historical rates in my Implementation Brief.
+- My corrected usage table contains three manual baseline rows, one separate assisted SQL trial and nine Dashboard rows. Its baseline times are 847, 722 and 815 seconds; Dashboard times are 74, 88, 81, 52, 56, 49, 49, 55 and 57 seconds. The reported medians match: 815 seconds (13:35) and 56 seconds. Baseline confidence is 4/5 throughout; Dashboard ratings include two 4/5 and seven 5/5, consistent with the reported 5/5 summary rather than a claim that every use was 5/5.
+- November 29–December 10 spans 12 calendar days inclusive. Nine uses / 12 days × 30 days = 22.5 projected decisions; 100 users = 2,250. With one average M6 question plus one average Agent attempt per decision, monthly paid-equivalent cost is $0.063980625 for one user and $6.3980625 for 100, rounded to $0.064 / $6.40.
+- The earlier scenario recalculates as $0.01711038/month, matching its stated $0.0171 after rounding.
+- Kara's December 9 date and times (1:16, 0:55, 1:48, 0:48, and approximately two minutes for Agent review) match my notes. The red-team file contains ten distinct IDs. The 12-hour stale threshold matches code. All ten scorecard rows match the earlier approved ratings.
+- No numeric changes were required. Cash spending of $0 remains my report; no billing audit, measured labor cost, future service quote or proven 100-user capacity is claimed.
