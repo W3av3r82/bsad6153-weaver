@@ -28,7 +28,7 @@ My usage log and Kara's test notes were left unchanged during this assignment. T
 
 ## My remaining review
 
-I still need to read the final case against the linked evidence, check the cost assumptions, and confirm that I agree with the final scorecard. I need to check the three-page limit before submitting. I will add any further corrections here rather than claim I checked something I did not check.
+I still need to read the final case against the linked evidence, check the cost assumptions, and confirm that I agree with the final scorecard. The assistant exported the case as a three-page PDF and checked the page count and layout; I still need to review the final submission. I will add any further corrections here rather than claim I checked something I did not check.
 
 ## Further corrections after my review
 
